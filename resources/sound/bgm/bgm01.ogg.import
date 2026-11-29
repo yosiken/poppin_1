@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/bgm01.ogg-e6733237abff5392f926d245dae449f8.og
 
 [params]
 
-loop=false
-loop_offset=0
+loop=true
+loop_offset=119.401604
 bpm=0
 beat_count=0
 bar_beats=4

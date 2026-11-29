@@ -25,8 +25,10 @@ extends Resource
 @export var hazard: VoiceSet
 ## 復帰地点に戻ったあと
 @export var respawn: VoiceSet
-## 急な壁に当たって滑り落ち始めたとき
+## 急な斜面に当たって滑り落ち始めたとき（ほぼ垂直の壁は bump の方）
 @export var slip: VoiceSet
+## ほぼ垂直の壁に勢いよくぶつかったとき
+@export var bump: VoiceSet
 
 @export_group("進行")
 ## ステージが始まったとき（見出しが出るとき）
