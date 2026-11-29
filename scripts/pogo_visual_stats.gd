@@ -24,10 +24,14 @@ const GROUPS := {
 	"flail":  ["flail_gain", "flail_stiffness", "flail_damping",
 			   "flail_soft_deg", "flail_barrier", "flail_max_deg", "flail_max_speed"],
 	"secondary": ["secondary_smoothing", "secondary_max_deg",
-				  "ear_gain", "ear_stiffness", "ear_damping",
+				  "ear_gain", "ear_stiffness", "ear_damping", "ear_bounce_kick",
 				  "hair_gain", "hair_stiffness", "hair_damping",
 				  "hair_follow", "hair_follow_ramp", "hair_softening", "hair_stretch",
 				  "hair_fall_lift", "clip_head_speed_ref"],
+	"ball_parts": ["wing_flap_hz", "wing_flap_hz_charged", "wing_flap_deg", "wing_flap_center_deg",
+				   "wing_tip_ratio", "wing_tip_lag", "wing_blend_speed",
+				   "tail_gain", "tail_turn_gain", "tail_bounce_kick",
+				   "tail_stiffness", "tail_damping", "tail_follow", "tail_max_deg"],
 	"toon":   ["toon_band_count", "toon_shadow_floor"],
 	"outline": ["outline_color", "outline_width"],
 }
@@ -115,11 +119,14 @@ const GROUPS := {
 ## 振れ角の上限 (度)
 @export_range(0.0, 180.0, 1.0) var secondary_max_deg := 80.0
 ## 耳の振れ幅。頭の速度を振れ角へ変換する強さ (度 / 単位速度)
-@export_range(0.0, 1200.0, 1.0) var ear_gain := 135.0
+@export_range(0.0, 1200.0, 1.0) var ear_gain := 180.0
 ## 耳のばね定数。大きいほど硬く、すぐ元へ戻る
 @export_range(1.0, 500.0, 1.0) var ear_stiffness := 87.0
-## 耳の減衰。大きいほど早く止まる
-@export_range(0.0, 20.0, 0.01) var ear_damping := 12.0
+## 耳の減衰。大きいほど早く止まる。小さいと、跳ねたあと何度かぷるぷる揺れる
+@export_range(0.0, 20.0, 0.01) var ear_damping := 6.0
+## 跳ねた瞬間に耳を弾く強さ。跳ぶ勢い (px/秒) にこれを掛けた角速度 (度/秒) を足す。
+## 耳は置いていかれて倒れ、ばねで起き上がる
+@export_range(0.0, 3.0, 0.01) var ear_bounce_kick := 0.5
 ## 髪の振れ幅。耳より大きくすると、頭に引きずられて流れる感じが出る
 @export_range(0.0, 1200.0, 1.0) var hair_gain := 145.0
 ## 髪のばね定数。小さいほど柔らかく、大きく遅れて流れる
@@ -149,6 +156,40 @@ const GROUPS := {
 ## 頭がこの速さで動いたときに、ゲーム中の 1000px/s と同じ振れ幅になる。
 ## 小さくするほど、わずかな首振りでも髪が大きく流れる
 @export_range(0.5, 30.0, 0.5) var clip_head_speed_ref := 8.0
+
+# ─────────────────────────────── ボールの羽と尾
+@export_group("Ball Parts")
+## ふつうのジャンプ中の羽ばたきの速さ (回/秒)。のんびりはばたく。
+## 宙に浮いている間だけはばたく
+@export_range(0.1, 20.0, 0.05) var wing_flap_hz := 0.75
+## ためジャンプで跳んだあとの羽ばたきの速さ (回/秒)。がんばってはばたく。
+## 次に着地して、ためずに跳ぶまでこの速さが続く
+@export_range(0.1, 20.0, 0.05) var wing_flap_hz_charged := 5.0
+## 羽ばたきの振れ幅 (度)。中心から上下にこの角度ずつ振れる
+@export_range(0.0, 90.0, 1.0) var wing_flap_deg := 38.0
+## 羽ばたきの中心の角度 (度)。+ で上、- で下。0 なら置いたときの角度を中心に振れる
+@export_range(-60.0, 60.0, 1.0) var wing_flap_center_deg := 12.0
+## 羽先（2本目のボーン）の振れ幅を、付け根の何倍にするか
+@export_range(0.0, 2.0, 0.05) var wing_tip_ratio := 0.6
+## 羽先が付け根より遅れて動く量 (周期に対する割合)。しなって見える
+@export_range(0.0, 0.5, 0.01) var wing_tip_lag := 0.12
+## 跳んだ／着地したときに、羽ばたきを始める・止める速さ (1/秒)。大きいほどすぐ切り替わる
+@export_range(0.5, 60.0, 0.5) var wing_blend_speed := 12.0
+## 尾の振れ幅。上下の速さ (1000px/s を 1) を、尾の上下の角度へ変える強さ (度)。
+## 上がっている間は垂れ、落ちている間は持ち上がる
+@export_range(0.0, 180.0, 1.0) var tail_gain := 40.0
+## 振り向いたときに尾を横へ振る強さ (度 / 向きの変わる速さ 1回転/秒)
+@export_range(0.0, 180.0, 1.0) var tail_turn_gain := 25.0
+## 着地したときに尾をはね下げる強さ。バウンドの強さ (px/s) に掛ける (度/秒 ÷ px/s)
+@export_range(0.0, 3.0, 0.01) var tail_bounce_kick := 0.4
+## 尾のばね定数。小さいほど柔らかく、大きく揺れる
+@export_range(1.0, 500.0, 1.0) var tail_stiffness := 90.0
+## 尾の減衰。小さいほど長く揺れ続ける
+@export_range(0.0, 20.0, 0.01) var tail_damping := 4.0
+## 尾の先（2本目）が根元の角度をどれだけ追いかけるか。1 に近いほど先までしなる
+@export_range(0.0, 2.0, 0.01) var tail_follow := 0.9
+## 尾の振れ角の上限 (度)
+@export_range(0.0, 90.0, 1.0) var tail_max_deg := 50.0
 
 # ─────────────────────────────── トゥーンシェーディング
 @export_group("Toon")

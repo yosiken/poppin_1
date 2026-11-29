@@ -87,6 +87,15 @@ class_name PlayerVisual
 ## この値を下げるか clip_view_zoom を上げること
 @export_range(0.0, 6.0, 0.1) var dance_ball_lift := 0.8
 
+## ボールの羽のボーン（付け根→先の順）。宙に浮いている間はばたく。
+## どのボーンも Z 軸が上向きに入れてあり、X 軸まわりの + で羽が上がる
+## （tools/blender_add_ball_bones.py で入れたもの）
+@export var wing_bones_left: Array[StringName] = [&"wing.L", &"wing.L.001"]
+@export var wing_bones_right: Array[StringName] = [&"wing.R", &"wing.R.001"]
+## ボールの尾のボーン（付け根→先の順）。ばねで揺れる。
+## X 軸まわりの + で上がり、Z 軸まわりで左右に振れる
+@export var tail_bones: Array[StringName] = [&"tail", &"tail.001"]
+
 @export_group("Animation")
 ## 再生するアニメーション名。空ならモデルが持つ最初のアニメーションを使う。
 ## モデルにアニメーションが無い場合は pose が使われる
@@ -177,6 +186,18 @@ var _squash := 1.0
 var _facing_right := true              ## 直近の進行方向。デッドゾーン内では保持する
 var _yaw_deg := 0.0                    ## 補間中の現在の向き
 var _recover_t := 1.0                  ## 0=潰れきった直後, 1=元通り
+## ボールの羽と尾
+var _ball_part_base: Dictionary[int, Quaternion] = {}  ## 羽・尾のボーンの置いたときの姿勢
+var _wing_l: Array[int] = []
+var _wing_r: Array[int] = []
+var _tail: Array[int] = []
+var _wing_amount := 0.0                ## 羽ばたきの効き具合。0=止まっている, 1=はばたいている
+var _wing_phase := 0.0                 ## 羽ばたきの位相（周期で 1 進む）
+var _wing_charged := false             ## ためジャンプで跳んだ最中か（速くはばたく）
+## 尾の段ごとの角度と角速度。x = 上下(X軸まわり)、y = 左右(Z軸まわり)。単位は度
+var _tail_ang: Array[Vector2] = []
+var _tail_vel: Array[Vector2] = []
+var _prev_yaw_for_tail := 0.0
 
 
 # ═══════════════════════════════ ライフサイクル
@@ -199,11 +220,13 @@ func _ready() -> void:
 	# 初期の向きは補間の途中から始めないよう、右向きの角度で直接置く
 	_yaw_deg = visual_stats.model_yaw_right_deg
 	_yaw.rotation.y = deg_to_rad(_yaw_deg)
+	_prev_yaw_for_tail = _yaw_deg
 	_capture_flail_base()
 	# アニメーションより後に走らせて、その上へ振れを重ねる
 	process_priority = 100
 	if _player:
 		_player.bounced.connect(_on_bounced)
+		_player.charged_jump.connect(_on_charged_jump)
 
 
 func _process(_delta: float) -> void:
@@ -215,6 +238,7 @@ func _process(_delta: float) -> void:
 		_rig.rotation.z = -deg_to_rad(_player.tilt_deg)
 		_update_facing(_delta)
 		_update_squash(_delta)
+		_update_ball_parts(_delta)
 		_update_flail(_delta)
 	# 頭が動いた結果に遅れて付いてくるので、体の処理より後に回す。
 	# クリップ再生中は頭ボーンの動きから揺らすので、プレイヤーが居なくても走らせる
@@ -252,8 +276,13 @@ func _resolve_skeletons() -> void:
 		var skel := n as Skeleton3D
 		if _ball_mesh_of(skel) and skel.get_bone_count() > 0:
 			_ball_skeleton = skel
-			_ball_bone_idx = 0          # ボールは根ボーン1本で動かす
-			_ball_base_scale = skel.get_bone_pose_scale(0)
+			# ボール全体は根のボーンで伸び縮みさせる。羽と尾のボーンはその子
+			_ball_bone_idx = 0
+			for b in skel.get_bone_count():
+				if skel.get_bone_parent(b) < 0:
+					_ball_bone_idx = b
+					break
+			_ball_base_scale = skel.get_bone_pose_scale(_ball_bone_idx)
 			_ball_base_pos = skel.position
 			skel.visible = show_ball
 		elif _skeleton == null:
@@ -272,6 +301,77 @@ func _resolve_skeletons() -> void:
 	if ball_mesh:
 		_ball_top_y = maxf(ball_mesh.get_aabb().end.y
 			- _ball_skeleton.get_bone_global_rest(_ball_bone_idx).origin.y, 0.0)
+	_wing_l = _ball_bone_indices(wing_bones_left)
+	_wing_r = _ball_bone_indices(wing_bones_right)
+	_tail = _ball_bone_indices(tail_bones)
+	_tail_ang.resize(_tail.size())
+	_tail_ang.fill(Vector2.ZERO)
+	_tail_vel.resize(_tail.size())
+	_tail_vel.fill(Vector2.ZERO)
+
+
+## ボールのスケルトンから名前でボーンを引き、置いたときの姿勢を控える。
+## 無いボーンは飛ばす（羽や尾の無い古いモデルでも動くように）
+func _ball_bone_indices(names: Array[StringName]) -> Array[int]:
+	var out: Array[int] = []
+	for n in names:
+		var i := _ball_skeleton.find_bone(n)
+		if i < 0:
+			continue
+		out.append(i)
+		_ball_part_base[i] = _ball_skeleton.get_bone_pose_rotation(i)
+	return out
+
+
+## 羽と尾を動かす。
+##   羽: 宙に浮いている間ははばたき、着地したら置いた角度へ戻る
+##   尾: ばねで揺れる。上下の移動で垂れたり持ち上がったり、着地ではね下がり、
+##       振り向くと横へ振れる。先の段は根元の段を遅れて追いかける
+func _update_ball_parts(delta: float) -> void:
+	if _ball_skeleton == null or delta <= 0.0:
+		return
+	var airborne := _player != null and not _player.is_grounded() and not _clip_playing
+	_wing_amount = lerpf(_wing_amount, 1.0 if airborne else 0.0,
+		1.0 - exp(-_v(&"wing_blend_speed") * delta))
+	# ふつうのジャンプはのんびり、ためジャンプはがんばってはばたく。
+	# 位相を積み上げているので、速さが切り替わっても羽の位置は飛ばない
+	var hz: float = _v(&"wing_flap_hz_charged") if _wing_charged else _v(&"wing_flap_hz")
+	_wing_phase = fmod(_wing_phase + hz * delta, 1.0)
+	if not _wing_l.is_empty() or not _wing_r.is_empty():
+		var amp: float = _v(&"wing_flap_deg")
+		var center: float = _v(&"wing_flap_center_deg")
+		var tip_ratio: float = _v(&"wing_tip_ratio")
+		var lag: float = _v(&"wing_tip_lag")
+		var root_deg := (center + amp * sin(TAU * _wing_phase)) * _wing_amount
+		# 羽先は付け根の回転を継いだうえで、遅れた位相で少し余分に振れる
+		var tip_deg := amp * tip_ratio * sin(TAU * (_wing_phase - lag)) * _wing_amount
+		for chain in [_wing_l, _wing_r]:
+			for k in chain.size():
+				_set_ball_part(chain[k], Vector2(root_deg if k == 0 else tip_deg, 0.0))
+
+	if _tail.is_empty():
+		return
+	# 駆動: 上下の速さ（2D は下が +）。上がっている間は尾が垂れる(-)、落ちている間は持ち上がる(+)
+	var vy := _player.velocity.y / 1000.0 if _player and not _clip_playing else 0.0
+	# 振り向く速さ（1回転/秒 を 1）。回った向きと逆へ尾が置いていかれる
+	var turn := (_yaw_deg - _prev_yaw_for_tail) / 360.0 / delta
+	_prev_yaw_for_tail = _yaw_deg
+	var target := Vector2(vy * _v(&"tail_gain"), -turn * _v(&"tail_turn_gain"))
+	var k_s: float = _v(&"tail_stiffness")
+	var c_d: float = _v(&"tail_damping")
+	var follow: float = _v(&"tail_follow")
+	var limit: float = _v(&"tail_max_deg")
+	for i in _tail.size():
+		var goal := target if i == 0 else _tail_ang[i - 1] * follow
+		_tail_vel[i] += (k_s * (goal - _tail_ang[i]) - c_d * _tail_vel[i]) * delta
+		_tail_ang[i] = (_tail_ang[i] + _tail_vel[i] * delta).limit_length(limit)
+		_set_ball_part(_tail[i], _tail_ang[i])
+
+
+## 羽・尾のボーンを、置いたときの姿勢から (X軸まわり, Z軸まわり) の度だけ回す
+func _set_ball_part(i: int, deg: Vector2) -> void:
+	_ball_skeleton.set_bone_pose_rotation(i, _ball_part_base[i]
+		* Quaternion.from_euler(Vector3(deg_to_rad(deg.x), 0.0, deg_to_rad(deg.y))))
 
 
 ## そのスケルトンがボールのメッシュを持っていれば返す。
@@ -394,6 +494,21 @@ func _capture_flail_base() -> void:
 ## ゲーム側が既に持っている bounced シグナルの反発量をそのまま使う
 func _on_bounced(strength: float, _normal: Vector2) -> void:
 	_flail_vel -= strength * _v(&"flail_gain")      # 接地の瞬間、手足は置いていかれる
+	# 尾も置いていかれて、はね下がってから戻る
+	if not _tail_vel.is_empty():
+		_tail_vel[0].x -= strength * _v(&"tail_bounce_kick")
+	# 帽子の耳も同じ向きに弾く（跳び上がったときの振れと同じ向き）。
+	# 耳は小さいので、移動速度の振れだけでは画面でほとんど見えない
+	if not _clip_playing:
+		_ear_vel.x -= strength * _v(&"ear_bounce_kick")
+	# 跳ぶたびに、まずはふつうの速さに戻す。ためジャンプなら、
+	# このすぐあとに charged_jump が来て速い方へ切り替わる
+	_wing_charged = false
+
+
+## ためジャンプで跳んだ。次に跳ぶまで羽を速くはばたかせる
+func _on_charged_jump(_ratio: float, _is_super: bool) -> void:
+	_wing_charged = true
 
 
 ## 叩かれた角速度をばね-ダンパで基本姿勢へ戻す。
