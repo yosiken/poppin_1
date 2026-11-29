@@ -86,10 +86,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_restart()
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if (event as InputEventKey).keycode == KEY_ESCAPE:
-			get_viewport().set_input_as_handled()
-			_back_to_title()
+	# ESC かコントローラーの OPTIONS / ○ でタイトルへ
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pogo_menu"):
+		get_viewport().set_input_as_handled()
+		_back_to_title()
 
 
 func _restart() -> void:

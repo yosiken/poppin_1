@@ -43,7 +43,7 @@ func _on_SavePlayerData_request_completed(result, response_code, headers, body) 
 		SilentWolf.free_request(wrSavePlayerData, SavePlayerData)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf save player data success for player: " + str(json_body.player_name))
@@ -74,7 +74,7 @@ func _on_GetPlayerData_request_completed(result, response_code, headers, body) -
 		SilentWolf.free_request(wrGetPlayerData, GetPlayerData)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf get player data success for player: " + str(json_body.player_name))
@@ -125,7 +125,7 @@ func _on_DeletePlayerData_request_completed(result, response_code, headers, body
 		DeletePlayerData.queue_free()
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf delete player data success for player: " + str(json_body.player_name))

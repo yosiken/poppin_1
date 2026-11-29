@@ -79,7 +79,7 @@ func _on_RegisterPlayer_request_completed(result, response_code, headers, body) 
 	SilentWolf.free_request(wrRegisterPlayer, RegisterPlayer)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		# also get a JWT token here, when available in backend
 		# send a different signal depending on registration success or failure
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
@@ -128,7 +128,7 @@ func _on_RegisterPlayerUserPassword_request_completed(result, response_code, hea
 	SilentWolf.free_request(wrRegisterPlayer, RegisterPlayer)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		# also get a JWT token here
 		# send a different signal depending on registration success or failure
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
@@ -159,7 +159,7 @@ func _on_VerifyEmail_request_completed(result, response_code, headers, body) -> 
 	SilentWolf.free_request(wrVerifyEmail, VerifyEmail)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		SWLogger.info("SilentWolf verify email success? : " + str(json_body.success))
 		# also get a JWT token here
 		# send a different signal depending on registration success or failure
@@ -190,7 +190,7 @@ func _on_ResendConfCode_request_completed(result, response_code, headers, body) 
 	SilentWolf.free_request(wrResendConfCode, ResendConfCode)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		# also get a JWT token here
 		# send a different signal depending on registration success or failure
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
@@ -226,7 +226,7 @@ func _on_LoginPlayer_request_completed(result, response_code, headers, body) -> 
 	SilentWolf.free_request(wrLoginPlayer, LoginPlayer)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		if "lookup" in json_body.keys():
 			SWLogger.debug("remember me lookup: " + str(json_body.lookup))
 			save_session(json_body.lookup, json_body.validator)
@@ -275,7 +275,7 @@ func _on_RequestPasswordReset_request_completed(result, response_code, headers, 
 	SilentWolf.free_request(wrRequestPasswordReset, RequestPasswordReset)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf request player password reset success.")
@@ -302,7 +302,7 @@ func _on_ResetPassword_completed(result, response_code, headers, body) -> void:
 	SilentWolf.free_request(wrResetPassword, ResetPassword)
 
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf reset player password success.")
@@ -328,7 +328,7 @@ func _on_GetPlayerDetails_request_completed(result, response_code, headers, body
 	SilentWolf.free_request(wrGetPlayerDetails, GetPlayerDetails)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf get player details success: " + str(json_body.player_details))
@@ -356,7 +356,7 @@ func _on_ValidateSession_request_completed(result, response_code, headers, body)
 	SilentWolf.free_request(wrValidateSession, ValidateSession)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf validate session success.")	

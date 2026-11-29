@@ -105,7 +105,7 @@ func _on_SaveScore_request_completed(result, response_code, headers, body) -> vo
 	SilentWolf.free_request(wrSaveScore, SaveScore)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf save score success.")
@@ -133,7 +133,7 @@ func _on_GetScores_request_completed(result, response_code, headers, body) -> vo
 	SilentWolf.free_request(wrGetScores, GetScores)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf get scores success, found " + str(json_body.top_scores.size()) + " scores.")
@@ -175,7 +175,7 @@ func _on_GetScoresByPlayer_request_completed(result, response_code, headers, bod
 	SilentWolf.free_request(wrScoresByPlayer, ScoresByPlayer)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf get scores by player success, found " + str(json_body.top_scores.size()) + " scores.")
@@ -211,7 +211,7 @@ func _on_GetTopScoreByPlayer_request_completed(result, response_code, headers, b
 	SilentWolf.free_request(wrTopScoreByPlayer, TopScoreByPlayer)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf get top score by player success, found top score? " + str(!json_body.top_score.is_empty()))
@@ -256,7 +256,7 @@ func _on_GetScorePosition_request_completed(result, response_code, headers, body
 	SilentWolf.free_request(wrScorePosition, ScorePosition)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf get score position success: " + str(json_body.position))
@@ -294,7 +294,7 @@ func _on_ScoresAround_request_completed(result, response_code, headers, body) ->
 	SilentWolf.free_request(wrScoresAround, ScoresAround)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf get scores around success.")
@@ -324,7 +324,7 @@ func _on_DeleteScore_request_completed(result, response_code, headers, body) -> 
 	SilentWolf.free_request(wrDeleteScore, DeleteScore)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf delete score success")
@@ -352,7 +352,7 @@ func _on_WipeLeaderboard_request_completed(result, response_code, headers, body)
 	SilentWolf.free_request(wrWipeLeaderboard, WipeLeaderboard)
 	
 	if status_check:
-		var json_body = JSON.parse_string(body.get_string_from_utf8())
+		var json_body = SWUtils.parse_json_body(response_code, body)
 		var sw_result: Dictionary = SilentWolf.build_result(json_body)
 		if json_body.success:
 			SWLogger.info("SilentWolf wipe leaderboard success.")

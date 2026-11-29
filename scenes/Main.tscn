@@ -23,6 +23,7 @@
 [ext_resource type="AudioStream" uid="uid://gjhty2yhbfjp" path="res://resources/sound/bgm/bgm02.ogg" id="23_bgm2"]
 [ext_resource type="AudioStream" uid="uid://307vktglcbes" path="res://resources/sound/charge.mp3" id="23_charge"]
 [ext_resource type="AudioStream" uid="uid://cg6gq73hn7xk" path="res://resources/sound/bgm/bgm03.ogg" id="24_bgm3"]
+[ext_resource type="AudioStream" uid="uid://btwvt8ywwytwk" path="res://resources/sound/bgm/stage10_oberdrive.ogg" id="bgm_oberdrive"]
 [ext_resource type="AudioStream" uid="uid://b6rdsnglml54g" path="res://resources/sound/s_jump.mp3" id="24_sjump"]
 [ext_resource type="AudioStream" uid="uid://d2niaoo6qoreq" path="res://resources/sound/slip.mp3" id="25_slip"]
 [ext_resource type="Script" uid="uid://dduappju5fruw" path="res://scripts/cutscene.gd" id="36_hq6as"]
@@ -52,7 +53,7 @@ tutorial = ExtResource("st_tut")
 opening = ExtResource("17_op")
 ending = ExtResource("18_ed")
 credits = ExtResource("18_credits")
-stage_bgm = Array[AudioStream]([ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("23_bgm2"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("23_bgm2")])
+stage_bgm = Array[AudioStream]([ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("23_bgm2"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("bgm_oberdrive")])
 player = NodePath("Player")
 stage_host = NodePath("StageHost")
 sfx_fall = NodePath("SfxFall")
@@ -62,6 +63,7 @@ bgm_player = NodePath("BgmPlayer")
 [node name="Background" parent="." unique_id=1586633226 instance=ExtResource("21_bg")]
 
 [node name="DesignGrid" type="Node2D" parent="." unique_id=1152502999]
+visible = false
 z_index = -100
 script = ExtResource("19_grid")
 
@@ -85,6 +87,7 @@ collision_layer = 2
 safe_margin = 0.4
 script = ExtResource("1_player")
 stats = ExtResource("3_stats")
+debug_draw = false
 land_effect_scale = 0.9
 
 [node name="Trail" type="Line2D" parent="Player" unique_id=721328804]

@@ -25,6 +25,8 @@ const BOUNDS_SLACK := 64.0
 
 ## ポーズメニューから戻る先
 const TITLE_SCENE := "res://scenes/Title.tscn"
+## ステージ名などの見出しのフォント（Noto Sans JP Black）
+const HEADING_FONT := preload("res://resources/font/font_heading.tres")
 
 ## 記憶コレクションに並べる既定の絵。ゴールに置いてあるものと同じ画像を使う。
 ##
@@ -38,7 +40,7 @@ const TITLE_SCENE := "res://scenes/Title.tscn"
 const MEMORY_SHEET := "res://resources/texture/foods.png"
 const MEMORY_SHEET_COLS := 3
 const MEMORY_SHEET_ROWS := 3
-const MEMORY_LAST_ITEM := "res://resources/texture/goal.png"
+const MEMORY_LAST_ITEM := "res://resources/texture/clear_item.png"
 
 signal stage_loaded(index: int, stage: Stage)
 signal all_cleared()
@@ -86,6 +88,27 @@ signal checkpoint_reached(index: int)
 @export var tutorial: PackedScene
 ## チュートリアル面で鳴らす曲。未設定なら無音で始まる
 @export var tutorial_bgm: AudioStream
+## チュートリアルを終えたときに鳴らすファンファーレ。黒い画面のあいだに鳴る。
+## 05 ファンファーレの頭 6 秒を切り出したもの
+@export var tutorial_fanfare: AudioStream = preload("res://resources/sound/bgm/tutorial_fanfare.ogg")
+## チュートリアルの終わりに黒い画面を出しておく最短の時間（秒）。
+## ファンファーレと「はい、ここまでが練習でした」が鳴り終わるまでは、これより長くても待つ
+@export_range(0.0, 15.0, 0.5) var tutorial_end_hold := 4.0
+## ファンファーレが鳴り始めてから「はい、ここまでが練習でした」を出すまでの間（秒）
+@export_range(0.0, 3.0, 0.1) var tutorial_end_voice_delay := 1.0
+
+@export_group("Glare")
+## 画面のグレア（光のにじみ）。1.0 を超える明るさの所だけが光ってにじむ。
+## 熱い板（lava_block）とゴールの白い縁（goal_silhouette）がシェーダーの emission で
+## 1.0 を超える色を出しているので、そこだけが光る。ほかの絵は 1.0 以下なのでボケない。
+## 1.0 を超える色を描けるよう、project.godot で rendering/viewport/hdr_2d を入れてある
+@export var glare_enabled := true
+## この明るさを超えた所だけをにじませる。1.0 より下げると、空や白い絵までにじんでボケる
+@export_range(0.5, 4.0, 0.05) var glare_threshold := 1.0
+## にじみの強さ
+@export_range(0.0, 4.0, 0.05) var glare_intensity := 0.9
+## にじみの広がり。大きいほど遠くまで光が届く（細かいにじみ〜大きなにじみの重み）
+@export var glare_levels := PackedFloat32Array([0.0, 0.6, 1.0, 0.5, 0.15, 0.0, 0.0])
 
 @export_group("BGM")
 ## ステージBGM。stages と同じ順番・同じ長さで、各ステージに鳴らす曲を直接指定する
@@ -163,7 +186,12 @@ var _advancing := false
 var _all_cleared := false
 ## チュートリアル面を遊んでいる最中。このときは _index が -1 になる。
 ## スコア送信・セーブ・記憶コレクションを全て止めるための目印
-var _in_tutorial := false
+var _in_tutorial := false:
+	set(value):
+		_in_tutorial = value
+		Voice.cyber = value      # チュートリアル中の声は機械越しの声にする
+## チュートリアルを終えて、黒い画面でファンファーレを鳴らしている最中。入力を受け付けない
+var _tutorial_ending := false
 ## チュートリアル面で今どの区画(TutorialSection)を遊んでいるか。0 始まり
 var _tutorial_index := 0
 ## チュートリアルの操作説明とメッセージボックス。チュートリアルに入ってから作る
@@ -232,6 +260,8 @@ func _ready() -> void:
 		add_child(memory)
 	if memory.items.is_empty():
 		memory.items = _resolve_memory_items()
+	_setup_glare()
+	_setup_screen_filter()
 	# プレイ中のボイス。どこからでも Voice.say(&"場面") で鳴らせるようにここで1つ置く
 	if get_node_or_null(^"Voice") == null:
 		var voice := Voice.new()
@@ -383,11 +413,18 @@ func _check_fall() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# チュートリアルの締め（黒い画面）の最中は、ポーズもやり直しも受け付けない
+	if _tutorial_ending:
+		return
 	# チュートリアルのメッセージボックスが出ている間は、選択以外を受け付けない。
 	# ESC でポーズが開いたり R でやり直しが走ったりすると、選択が置き去りになる
 	if _tutorial_ui and _tutorial_ui.is_open():
 		return
-	if event.is_action_pressed(&"ui_cancel"):
+	# ポーズは ESC かコントローラーの OPTIONS。ui_cancel には ○ボタンも入っているが、
+	# ×（ジャンプ）の隣なので、遊んでいる最中に押し間違えてポーズが開かないよう外す
+	var pause_pressed := event.is_action_pressed(&"pogo_menu") \
+		or (event.is_action_pressed(&"ui_cancel") and not event is InputEventJoypadButton)
+	if pause_pressed:
 		get_viewport().set_input_as_handled()
 		if _playing_all:
 			_playing_all = false      # 通し再生を降りる。今のイベントは最後まで出る
@@ -459,6 +496,50 @@ func _warp_to_point(index: int) -> void:
 		print("[Game] デバッグ: 復帰地点 %d/%d へ移動" % [index + 1, _points.size()])
 
 
+var _screen_filter: ScreenFilterRect
+
+## ステージの色調補正を掛ける板。StageHost のすぐ後ろ（Player より前）に置くので、
+## 背景とステージだけが補正され、プレイヤー・イベント・UI は元の色のまま。
+## 掛けるフィルターはステージの screen_filter（_swap_stage で切り替える）
+func _setup_screen_filter() -> void:
+	if _screen_filter != null or stage_host == null:
+		return
+	_screen_filter = ScreenFilterRect.new()
+	_screen_filter.name = "ScreenFilter"
+	# 補正の直前で画面の写しを取り直す。Godot は画面を読むシェーダー用の写しを
+	# 1フレームに1回しか取らず、ステージの中に画面を読むもの（滝の waterfall.gdshader）が
+	# 映っていると、補正はその時点の古い写し（滝より後の地形が無い）を読んで画面を塗りつぶしていた
+	var copy := BackBufferCopy.new()
+	copy.name = "ScreenFilterCopy"
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	copy.visible = false            # 補正を掛けるときに ScreenFilterRect が出す
+	_screen_filter.back_buffer = copy
+	add_child(copy)
+	move_child(copy, stage_host.get_index() + 1)
+	add_child(_screen_filter)
+	move_child(_screen_filter, copy.get_index() + 1)
+
+
+## 画面のグレア。WorldEnvironment を1つ置き、明るさ glare_threshold を超えた所だけをにじませる
+func _setup_glare() -> void:
+	if not glare_enabled or get_node_or_null(^"Glare") != null:
+		return
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CANVAS     # 2D の画面にそのまま掛ける
+	env.glow_enabled = true
+	env.glow_hdr_threshold = glare_threshold
+	env.glow_hdr_scale = 2.0
+	env.glow_intensity = glare_intensity
+	env.glow_bloom = 0.0                            # 0 でないと 1.0 以下の所までにじむ
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	for i in mini(glare_levels.size(), 7):
+		env.set_glow_level(i, glare_levels[i])
+	var we := WorldEnvironment.new()
+	we.name = "Glare"
+	we.environment = env
+	add_child(we)
+
+
 # ═══════════════════════════════ ステージ読み込み
 
 ## manual=false はステージセレクトなど、進行以外での切り替え
@@ -516,6 +597,8 @@ func _swap_stage(scene: PackedScene, index: int, manual: bool) -> void:
 			tut.activate(0)
 	_reset_player()
 	stage_host.add_child(_stage)
+	if _screen_filter:
+		_screen_filter.apply(_stage.screen_filter)
 
 	for h in _stage.get_hazards():
 		h.touched.connect(_on_hazard_touched)
@@ -789,6 +872,7 @@ func _show_stage_title(gen: int) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	label.add_theme_font_override("font", HEADING_FONT)
 	label.add_theme_font_size_override("font_size", 72)
 	label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
 	layer.add_child(label)
@@ -1003,8 +1087,6 @@ func _on_goal_reached(clear_time: float) -> void:
 ## clear_time に 0 以上を渡すと、ゴール付きの面と同じクリア表示を挟む。
 ## 区画式のチュートリアルでは最後の区画のメッセージがその役を果たすので渡さない
 func _finish_tutorial(clear_time := -1.0) -> void:
-	# 「はい、ここまでが練習でした」。ゴールの声が鳴っていれば、その後に続く
-	Voice.say(&"tutorial_end")
 	# F3 で飛ばした場合の印は、本編へ持ち越さないようここで落とす
 	_debug_cleared = false
 	_advancing = true
@@ -1023,6 +1105,10 @@ func _finish_tutorial(clear_time := -1.0) -> void:
 		_stop_stage_bgm()
 		await cutscene.play(outro)
 
+	# 黒い画面でファンファーレと「はい、ここまでが練習でした」。
+	# 鳴り終わるまで待ってから本編へ（声が OP の声と重ならないように）
+	await _tutorial_end_break()
+
 	_in_tutorial = false
 	# ここから本編。差し替えの瞬間が見えないよう先に覆っておく
 	if cutscene:
@@ -1031,6 +1117,42 @@ func _finish_tutorial(clear_time := -1.0) -> void:
 		_stop_stage_bgm()
 		await cutscene.play(opening)
 	load_stage(start_index)
+
+
+## 声とファンファーレを待つ上限（秒）。何かの拍子に鳴りやまなくても先へ進む
+const TUTORIAL_END_MAX_WAIT := 12.0
+
+
+## チュートリアルの締め。画面を黒くしてファンファーレを鳴らし、少し置いてから
+## 「はい、ここまでが練習でした」を鳴らす。tutorial_end_hold 秒たち、
+## ファンファーレも声も鳴り終わったら戻る。画面は黒いまま（OP かステージ読み込みが外す）
+func _tutorial_end_break() -> void:
+	_tutorial_ending = true
+	_stop_stage_bgm()
+	var fanfare: AudioStreamPlayer = null
+	if tutorial_fanfare:
+		fanfare = AudioStreamPlayer.new()
+		fanfare.name = "TutorialFanfare"
+		fanfare.stream = tutorial_fanfare
+		fanfare.bus = &"BGM" if AudioServer.get_bus_index(&"BGM") != -1 else &"Master"
+		add_child(fanfare)
+		fanfare.play()
+	if cutscene:
+		cutscene.cover_fade()         # 待たない。暗くなる間もファンファーレは鳴っている
+	var elapsed := 0.0
+	var said := false
+	while elapsed < TUTORIAL_END_MAX_WAIT:
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+		if not said and elapsed >= tutorial_end_voice_delay:
+			said = true
+			Voice.say(&"tutorial_end")
+		var busy := (fanfare != null and fanfare.playing) or Voice.speaking()
+		if said and elapsed >= tutorial_end_hold and not busy:
+			break
+	if fanfare:
+		fanfare.queue_free()
+	_tutorial_ending = false
 
 
 # ═══════════════════════════════ チュートリアルの区画進行
@@ -1287,9 +1409,9 @@ func _show_clear(clear_time: float, is_last: bool, test_end := false,
 			# タイトルへ戻る道を出す。ESC のポーズからも戻れる（_all_cleared）
 			var back_btn := _add_pause_button(box, "RETURN TO TITLE", _return_to_title)
 			back_btn.call_deferred("grab_focus")
-			_add_label(box, "[R] RETRY", 20, Color(0.65, 0.7, 0.8))
+			_add_label(box, "[R / △] RETRY", 20, Color(0.65, 0.7, 0.8))
 		else:
-			_add_label(box, "[R] RETRY  /  [F2] STAGE SELECT", 20, Color(0.65, 0.7, 0.8))
+			_add_label(box, "[R / △] RETRY  /  [F2] STAGE SELECT", 20, Color(0.65, 0.7, 0.8))
 	else:
 		_add_label(box, "STAGE %d CLEAR" % (_index + 1), 52, Color(1.0, 0.92, 0.4))
 		_add_label(box, "TIME  %.2f    FALLS  %d" % [clear_time, _fall_count],
@@ -1586,12 +1708,17 @@ func _open_pause_menu() -> void:
 
 	_add_label(box, "PAUSED", 52, Color(1.0, 0.92, 0.4))
 	# ESC でも閉じられるようにショートカットを持たせる。ツリーが止まっている間は
-	# Game 側の _unhandled_input が動かないので、ボタン自身に持たせるのが確実
+	# Game 側の _unhandled_input が動かないので、ボタン自身に持たせるのが確実。
+	# ui_cancel は ESC とコントローラーの ○、pogo_menu は OPTIONS
 	var resume := _add_pause_button(box, "RESUME", _close_pause_menu)
 	var shortcut := Shortcut.new()
-	var esc := InputEventKey.new()
-	esc.keycode = KEY_ESCAPE
-	shortcut.events = [esc]
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	var menu := InputEventAction.new()
+	menu.action = &"pogo_menu"
+	menu.pressed = true
+	shortcut.events = [cancel, menu]
 	resume.shortcut = shortcut
 	_add_pause_button(box, "SAVE", _save_from_pause)
 	_add_pause_button(box, "RETURN TO TITLE", _return_to_title)

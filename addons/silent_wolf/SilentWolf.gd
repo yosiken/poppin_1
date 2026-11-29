@@ -121,8 +121,15 @@ func free_request(weak_ref, object):
 		object.queue_free()
 
 
+## Popping で追加: 通信の待ち時間の上限（秒）。元は 0（上限なし）で、
+## サーバーが応答しないと結果が返らずに待ち続けていた。超えると応答コード 0 で終わり、
+## つながらなかったときと同じく失敗の結果になる
+const REQUEST_TIMEOUT := 15.0
+
+
 func prepare_http_request() -> Dictionary:
 	var request = HTTPRequest.new()
+	request.timeout = REQUEST_TIMEOUT
 	var weakref = weakref(request)
 	if OS.get_name() != "Web":
 		request.set_use_threads(true)

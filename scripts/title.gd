@@ -180,9 +180,29 @@ func _fit_logo() -> void:
 	_logo.position = Vector2(size.x * 0.5, LOGO_CENTER_Y)
 
 
+## 名前入力の欄にいる間に、コントローラーの × / OPTIONS で決める。
+## 欄（LineEdit）が入力を先に取ってしまうので _input で拾う。
+## コントローラーでは文字を打てないので、そのまま決めると今の名前のまま進む
+func _input(event: InputEvent) -> void:
+	if _name_prompt == null or not _name_prompt.visible:
+		return
+	if not event is InputEventJoypadButton or not event.pressed:
+		return
+	var button := (event as InputEventJoypadButton).button_index
+	if button == JOY_BUTTON_A or button == JOY_BUTTON_START:
+		get_viewport().set_input_as_handled()
+		_submit_name()
+
+
 ## W/Sでフォーカス移動。決定(Space/Enter)はGodot組み込みのui_acceptで
-## フォーカス中のボタンに既に効くので、ここでは上下移動だけ見る
+## フォーカス中のボタンに既に効くので、ここでは上下移動だけ見る。
+## コントローラーの十字キー・左スティックも ui_up / ui_down でそのまま動く。
+## 開いているパネル（OPTIONS / RANKING）は ESC かコントローラーの ○ で閉じる
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") and (_options.visible or _ranking.visible):
+		get_viewport().set_input_as_handled()
+		_close_panels()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := (event as InputEventKey).keycode
 		if key == KEY_W:
