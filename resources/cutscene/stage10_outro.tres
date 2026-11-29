@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://bqyr8gw275yuu" path="res://scripts/cutscene_line.gd" id="1_pkok5"]
 [ext_resource type="Texture2D" uid="uid://dxpb3h7f4b1gk" path="res://resources/texture/BG/event/BG-black.png" id="2_2djjo"]
+[ext_resource type="Texture2D" uid="uid://bsos2f58rcoe8" path="res://resources/texture/BG/event/BG-30.png" id="2_lpn2s"]
 [ext_resource type="Texture2D" uid="uid://bapvuydl2abwd" path="res://resources/texture/OB_a.png" id="2_pkok5"]
 [ext_resource type="Texture2D" uid="uid://d1plbi1v65put" path="res://resources/texture/kanie_a.png" id="2_shl02"]
-[ext_resource type="AudioStream" uid="uid://byl18mhr17j0o" path="res://resources/sound/bgm/bgm01.mp3" id="3_74v4e"]
+[ext_resource type="AudioStream" uid="uid://8hi561fduhre" path="res://resources/sound/bgm/crystal_plum.ogg" id="3_lpn2s"]
 [ext_resource type="Texture2D" uid="uid://dxevhieo0j7c6" path="res://resources/texture/event/popup/POP-22.png" id="3_mxxe4"]
 [ext_resource type="Script" uid="uid://chyw4up7w6ec2" path="res://scripts/cutscene_data.gd" id="4_3lb5k"]
 [ext_resource type="Texture2D" uid="uid://ba0ddqwaec28t" path="res://resources/texture/BG/event/BG-12.png" id="5_74v4e"]
@@ -12,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://lf6weeb7kii6" path="res://resources/texture/BG/event/BG-15.png" id="9_28f1e"]
 [ext_resource type="Texture2D" uid="uid://cyyeca7wvmfl7" path="res://resources/texture/BG/event/BG-26.png" id="10_74v4e"]
 [ext_resource type="AudioStream" uid="uid://bg7x5vas3ukfh" path="res://resources/sound/bgm/event03.ogg" id="11_wd6no"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="16_sloqe"]
 [ext_resource type="Texture2D" uid="uid://t0jtuqc77k00" path="res://resources/texture/BG/event/BG-14.png" id="91_art"]
 [ext_resource type="AudioStream" uid="uid://dqiqjby28q8uv" path="res://resources/sound/voice/37_全部揃いました！.ogg" id="voice_37"]
 [ext_resource type="AudioStream" uid="uid://btew40ynbjaem" path="res://resources/sound/voice/38_やっと帰れる帰れるよ、カニエナガ.ogg" id="voice_38"]
@@ -22,9 +24,9 @@ speaker = "OB"
 text = "…………え"
 speaking = 2
 right = ExtResource("2_pkok5")
-background = ExtResource("2_2djjo")
+background = ExtResource("2_lpn2s")
 popup = ExtResource("3_mxxe4")
-bgm = ExtResource("3_74v4e")
+bgm = ExtResource("3_lpn2s")
 note = "演出：最後のアイテムが、光の中に浮かび上がる"
 
 [sub_resource type="Resource" id="Resource_shl02"]
@@ -162,6 +164,25 @@ text = "…………"
 speaking = 1
 bgm_stop = true
 
+[sub_resource type="Resource" id="Resource_adj01"]
+script = ExtResource("1_pkok5")
+speaker = "カニエナガ"
+text = "……ゲートが開いたよ"
+speaking = 1
+
+[sub_resource type="Resource" id="Resource_adj02"]
+script = ExtResource("1_pkok5")
+speaker = "OB"
+text = "やっと帰れる……帰れるよ、カニエナガ！"
+speaking = 2
+voice = ExtResource("voice_38")
+
+[sub_resource type="Resource" id="Resource_adj03"]
+script = ExtResource("1_pkok5")
+speaker = "カニエナガ"
+text = "…………うん"
+speaking = 1
+
 [sub_resource type="Resource" id="Resource_4w1pn"]
 script = ExtResource("1_pkok5")
 speaker = "OB"
@@ -263,25 +284,6 @@ fade = 3
 fade_sec = 3.0
 bgm_stop = true
 inserted = true
-
-[sub_resource type="Resource" id="Resource_adj01"]
-script = ExtResource("1_pkok5")
-speaker = "カニエナガ"
-text = "……ゲートが開いたよ"
-speaking = 1
-
-[sub_resource type="Resource" id="Resource_adj02"]
-script = ExtResource("1_pkok5")
-speaker = "OB"
-text = "やっと帰れる……帰れるよ、カニエナガ！"
-speaking = 2
-voice = ExtResource("voice_38")
-
-[sub_resource type="Resource" id="Resource_adj03"]
-script = ExtResource("1_pkok5")
-speaker = "カニエナガ"
-text = "…………うん"
-speaking = 1
 
 [resource]
 script = ExtResource("4_3lb5k")

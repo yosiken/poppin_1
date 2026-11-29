@@ -3,12 +3,13 @@
 [ext_resource type="Script" uid="uid://bqyr8gw275yuu" path="res://scripts/cutscene_line.gd" id="1_c8ka2"]
 [ext_resource type="Texture2D" uid="uid://bapvuydl2abwd" path="res://resources/texture/OB_a.png" id="2_st6c1"]
 [ext_resource type="Texture2D" uid="uid://dxpb3h7f4b1gk" path="res://resources/texture/BG/event/BG-black.png" id="2_uxxq4"]
-[ext_resource type="AudioStream" uid="uid://bnj02htuljvh1" path="res://resources/sound/bgm/event01.ogg" id="3_hlwc3"]
+[ext_resource type="AudioStream" uid="uid://48igmlwdvctj" path="res://resources/sound/bgm/title_suito.ogg" id="3_rhu0i"]
 [ext_resource type="Texture2D" uid="uid://d1plbi1v65put" path="res://resources/texture/kanie_a.png" id="3_uxxq4"]
 [ext_resource type="Script" uid="uid://chyw4up7w6ec2" path="res://scripts/cutscene_data.gd" id="4_hlwc3"]
 [ext_resource type="Texture2D" uid="uid://drfccq38wrkuk" path="res://resources/texture/event/popup/POP-33.png" id="4_lci6h"]
 [ext_resource type="Texture2D" uid="uid://b0fvdcfjsjoq0" path="res://resources/texture/BG/event/BG-10.png" id="5_uxxq4"]
 [ext_resource type="AudioStream" uid="uid://doyok4qq7imys" path="res://resources/sound/きらーん1.mp3" id="6_1gdar"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="10_tt106"]
 [ext_resource type="AudioStream" uid="uid://c1yjx0hcc6nde" path="res://resources/sound/voice/12_私は諦めの悪い女……！.ogg" id="voice_12"]
 
 [sub_resource type="Resource" id="Resource_c8ka2"]
@@ -22,7 +23,7 @@ fade = 5
 shake = 48.0
 shake_time = 2.0
 popup = ExtResource("4_lci6h")
-bgm = ExtResource("3_hlwc3")
+bgm = ExtResource("3_rhu0i")
 sfx = ExtResource("6_1gdar")
 
 [sub_resource type="Resource" id="Resource_st6c1"]
@@ -51,6 +52,13 @@ text = "お金のためならどんな回り道でもするわ"
 speaking = 2
 background = ExtResource("5_uxxq4")
 fade = 5
+
+[sub_resource type="Resource" id="Resource_adj01"]
+script = ExtResource("1_c8ka2")
+speaker = "OB"
+text = "私は諦めの悪い女……！"
+speaking = 2
+voice = ExtResource("voice_12")
 
 [sub_resource type="Resource" id="Resource_1gdar"]
 script = ExtResource("1_c8ka2")
@@ -90,13 +98,6 @@ fade = 1
 fade_sec = 3.0
 bgm_stop = true
 inserted = true
-
-[sub_resource type="Resource" id="Resource_adj01"]
-script = ExtResource("1_c8ka2")
-speaker = "OB"
-text = "私は諦めの悪い女……！"
-speaking = 2
-voice = ExtResource("voice_12")
 
 [resource]
 script = ExtResource("4_hlwc3")

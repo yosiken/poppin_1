@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dkihoxv1hbj4i" path="res://resources/texture/BG/event/BG-18.png" id="5_4h2om"]
 [ext_resource type="Texture2D" uid="uid://ccuhx8mmh0sis" path="res://resources/texture/event/popup/POP-16.png" id="6_4h2om"]
 [ext_resource type="Texture2D" uid="uid://dxpb3h7f4b1gk" path="res://resources/texture/BG/event/BG-black.png" id="7_4h2om"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="9_1yon7"]
 [ext_resource type="AudioStream" uid="uid://hrbdaifijm3" path="res://resources/sound/voice/22_ふーふーふーふーふー.ogg" id="voice_22"]
 
 [sub_resource type="Resource" id="Resource_l2nqf"]
@@ -41,6 +42,12 @@ text = "ふーふーふーふーふー"
 speaking = 2
 popup = ExtResource("6_4h2om")
 voice = ExtResource("voice_22")
+
+[sub_resource type="Resource" id="Resource_adj01"]
+script = ExtResource("1_l2nqf")
+speaker = "カニエナガ"
+text = "今吹かんでええねん"
+speaking = 1
 
 [sub_resource type="Resource" id="Resource_4h2om"]
 script = ExtResource("1_l2nqf")
@@ -97,12 +104,6 @@ fade = 1
 fade_sec = 3.0
 bgm_stop = true
 inserted = true
-
-[sub_resource type="Resource" id="Resource_adj01"]
-script = ExtResource("1_l2nqf")
-speaker = "カニエナガ"
-text = "今吹かんでええねん"
-speaking = 1
 
 [resource]
 script = ExtResource("4_pnpx8")

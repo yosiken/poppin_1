@@ -27,10 +27,17 @@ const BG_HIDE_SHADER := "res://resources/shader/event_bg_hide.gdshader"
 ## 揺らしたときに画面の端へ隙間が出ないよう、暗幕と背景を画面より大きく作る (px)。
 ## CutsceneLine.shake の上限より大きくしておくこと
 const SHAKE_MARGIN := 56
+## 会話のフォント（BIZ UDPゴシック Bold、OFL）。読みやすさを優先した UD 書体。
+## 本文と名前の両方に使う。ほかの画面は project.godot の既定フォント（Noto Sans JP）のまま
+const TALK_FONT := preload("res://resources/font/BIZUDPGothic-Bold.ttf")
 
 @export_group("Layout")
 ## テキストウインドウの高さ (px)
 @export_range(80, 600, 10) var window_height := 220
+## 会話の本文の文字の大きさ (px、画面 1920×1080 基準)
+@export_range(16, 64, 1) var text_font_size := 34
+## 話者名の文字の大きさ (px)
+@export_range(16, 64, 1) var name_font_size := 30
 ## ウインドウの左右と下の余白 (px)
 @export_range(0, 200, 4) var window_margin := 48
 ## 立ち絵の高さ。画面高に対する比率（画像の透明な余白を含めたキャンバス基準）
@@ -59,6 +66,16 @@ const SHAKE_MARGIN := 56
 @export_range(0.0, 5.0, 0.1) var last_line_hold := 1.5
 ## スライドインの移動量。画面幅に対する比率
 @export_range(0.0, 0.5, 0.01) var slide_distance := 0.08
+## イベントの終わりに、立ち絵を左右へはけさせる秒数。
+## 先に窓が消えると立ち絵だけが画面に浮いて見えるので、
+## 立ち絵 → 窓 → 暗転 の順に片付ける
+@export_range(0.0, 2.0, 0.05) var exit_time := 0.4
+## はけるときに動かす距離。画面幅に対する比率
+@export_range(0.0, 1.0, 0.01) var exit_distance := 0.25
+## 立ち絵がはけたあと、窓を消すのにかける秒数
+@export_range(0.0, 1.0, 0.05) var window_fade_time := 0.2
+## 暗転しきってから、ゲーム画面へ戻し始めるまでの秒数
+@export_range(0.0, 2.0, 0.05) var end_black_hold := 0.25
 
 @export_group("Portrait Animation")
 ## 立ち絵のまばたきと口パク。"OB_a.png" に対して "OB_a_eye.png"（閉じ目）と
@@ -133,6 +150,18 @@ const SHAKE_MARGIN := 56
 ## 暗幕の色。既定は不透明の黒
 @export var backdrop_color := Color(0.0, 0.0, 0.0, 1.0)
 
+@export_group("Spotlight")
+## 背景が黒い（絵が無い、または暗い絵）ときに、左右の立ち絵へ上からスポットライトを当てる
+@export var spotlight := true
+## 光源の高さ (px)。画面の上端が 0。マイナスほど画面の上の外になり、筋が細く長く見える
+@export_range(-600.0, 300.0, 10.0) var spotlight_top := -160.0
+## 喋っていない側の光の強さ（喋っている側を 1 とした割合）
+@export_range(0.0, 1.0, 0.05) var spotlight_dim := 0.45
+## 背景の絵をどこまで暗ければ「黒い背景」とみなすか（一番明るい点の明るさ 0〜1）
+@export_range(0.0, 1.0, 0.01) var spotlight_dark_threshold := 0.25
+## 光の当たっていない所をどれだけ暗くするか。0 で暗くしない、1 で真っ黒
+@export_range(0.0, 1.0, 0.05) var spotlight_darken := 0.6
+
 @export_group("Popup")
 ## ポップアップの横幅。画面幅に対する比率。資材リストの「画面の約1/3」に合わせてある
 @export_range(0.15, 0.7, 0.01) var popup_width_ratio := 0.33
@@ -141,7 +170,7 @@ const SHAKE_MARGIN := 56
 ## 傾き (度)。まっすぐだと勢いが出ないので少し倒す
 @export_range(-15.0, 15.0, 0.5) var popup_tilt_degrees := -4.0
 ## popup_hold が 0 のコマで使う表示秒数
-@export_range(0.1, 3.0, 0.1) var popup_hold_default := 0.8
+@export_range(0.1, 3.0, 0.1) var popup_hold_default := 2.0
 ## 「ポンッ」と出るまでの秒数
 @export_range(0.05, 0.6, 0.01) var popup_pop_time := 0.18
 ## 青枠が消えるまでの秒数
@@ -183,6 +212,14 @@ var _backdrop: ColorRect
 var _bg: TextureRect
 ## _bg に噛ませたシェーダー。読めなかった場合は null（効果なしで動く）
 var _bg_mat: ShaderMaterial
+## 背景の上・立ち絵の下に置くスポットライトの板と、そのシェーダー
+var _spot: ColorRect
+var _spot_mat: ShaderMaterial
+## 背景の絵ごとに「暗い絵か」を一度だけ測って覚えておく
+var _dark_bg: Dictionary[Texture2D, bool] = {}
+## いま立ち絵に重ねている絵。イベントの初めに CutsceneData.props で始め、
+## コマの prop / clear_props で足したり外したりする
+var _props: Array[PortraitProp] = []
 var _left: TextureRect
 var _right: TextureRect
 var _used_rects: Dictionary[Texture2D, Rect2] = {}
@@ -191,6 +228,10 @@ var _used_rects: Dictionary[Texture2D, Rect2] = {}
 ## 止めずに重ねると、イベントが続いたときに前の指定が後から効いてしまう
 var _backdrop_tween: Tween
 var _bg_hide_tween: Tween
+## 背景のズーム。_start_bg_zoom() 参照
+var _bg_zoom_tween: Tween
+## 背景の差し替えと一緒に始めるズーム。差し替えの瞬間（古い絵が消えたところ）で始める
+var _pending_zoom: CutsceneLine
 ## 絵ごとに動いている出し入れの Tween。_fade_alpha() 参照
 var _fade_tweens: Dictionary[TextureRect, Tween] = {}
 ## 画面全体をおおう幕と、その Tween。_run_fade() 参照
@@ -260,15 +301,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	# Enter はイベント全体のスキップ。送りとは別扱いにする
-	if event is InputEventKey:
+	# コントローラーでは OPTIONS（pogo_menu）がスキップ
+	var skip_pressed := event.is_action_pressed(&"pogo_menu")
+	if not skip_pressed and event is InputEventKey:
 		var key := event as InputEventKey
 		var is_enter := key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER
-		if key.pressed and not key.echo and is_enter:
-			_skip = true
-			_advance = true          # 待機中のループも抜けさせる
-			_stop_line_voice()       # 飛ばした場面の声を残さない
-			get_viewport().set_input_as_handled()
-			return
+		skip_pressed = key.pressed and not key.echo and is_enter
+	if skip_pressed:
+		_skip = true
+		_advance = true          # 待機中のループも抜けさせる
+		_stop_line_voice()       # 飛ばした場面の声を残さない
+		get_viewport().set_input_as_handled()
+		return
 
 	# 送りは Space / クリック / チャージボタン
 	var pressed := event.is_action_pressed(&"pogo_charge")
@@ -297,6 +341,7 @@ func play(data: CutsceneData) -> void:
 	_playing = true
 	_previewing = false
 	_skip = false
+	_props = data.props.duplicate()
 	visible = true
 	get_tree().paused = true
 	_fade_backdrop(1.0 if cover_game else 0.0)
@@ -310,12 +355,16 @@ func play(data: CutsceneData) -> void:
 
 	_skip = false                    # 以降の待ちは飛ばさない
 	if data.clear_on_finish:
+		await _exit_all()
 		await _clear_all()
 	else:
 		_backdrop.color.a = 0.0      # 絵は残すが、暗幕だけは外す
 
 	_stop_shake()                    # 揺れと幕をイベントの外へ持ち越さない
 	_clear_veil()
+	_props = []                      # 次のイベントへ持ち越さない（立ち絵は残ることがある）
+	for r in [_left, _right]:
+		_update_prop(r)
 	get_tree().paused = false
 	visible = false
 	_playing = false
@@ -333,6 +382,30 @@ func play(data: CutsceneData) -> void:
 func cover_now() -> void:
 	if _backdrop == null or not cover_game:
 		return
+	_reset_layers()
+	if _backdrop_tween and _backdrop_tween.is_valid():
+		_backdrop_tween.kill()
+	_backdrop.color = Color(backdrop_color, backdrop_color.a)
+	visible = true
+
+
+## 暗幕だけを fade 秒かけて下ろす（cover_now() のゆっくり版）。会話は出さない。
+## 下ろし終えると cover_now() と同じ状態になる。外すのは play() か uncover()
+func cover_fade(fade := 0.6) -> void:
+	if _backdrop == null or not cover_game:
+		return
+	if not visible:
+		_reset_layers()
+		_backdrop.color = Color(backdrop_color, 0.0)
+	visible = true
+	if _backdrop_tween and _backdrop_tween.is_valid():
+		_backdrop_tween.kill()
+	_backdrop_tween = _tween(_backdrop, "color:a", backdrop_color.a, fade)
+	await _backdrop_tween.finished
+
+
+## 前のイベントの絵や窓を、その場で全部消す（暗幕は触らない）
+func _reset_layers() -> void:
 	# その場で全部反映する。await を1つでも挟むと、そのフレームだけ
 	# ステージが素通しで見える（ステージ差し替えの瞬間が覗く）。
 	# _clear_all() は必ず1フレーム待つので、ここでは使えない
@@ -351,17 +424,14 @@ func cover_now() -> void:
 		r.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	_base_left = null
 	_base_right = null
+	_pending_zoom = null
+	_reset_bg_zoom()
 	if _bg_mat:
 		_kill_bg_hide_tween()
 		_bg_mat.set_shader_parameter("hide", 0.0)
 		_set_bg_pattern(bg_pattern)
 	_stop_shake()
 	_clear_veil()
-
-	if _backdrop_tween and _backdrop_tween.is_valid():
-		_backdrop_tween.kill()
-	_backdrop.color = Color(backdrop_color, backdrop_color.a)
-	visible = true
 
 
 ## cover_now() で下ろした暗幕を外す。
@@ -385,6 +455,7 @@ func preview(data: CutsceneData, index: int) -> void:
 	if data == null or data.lines.is_empty():
 		return
 	_previewing = true
+	_props = data.props.duplicate()
 	visible = true
 	if cover_game:
 		_backdrop.color.a = backdrop_color.a
@@ -445,8 +516,17 @@ func _play_line(line: CutsceneLine, is_last := false) -> void:
 		return
 
 	if line.text.strip_edges() == "":
+		if is_last:
+			# 締めのコマ（どのイベントも、本文なしで暗転と曲止めだけのコマで終わる）。
+			# ここで窓だけ消すと、暗転しきるまで立ち絵が画面に浮いて見える。
+			# 先に立ち絵を左右へはけさせ、それから窓を消して暗転へ進む
+			await _exit_cast()
 		_window.visible = false
-		await _wait(maxf(fade_time, 0.05))
+		# 背景のズームがあるコマは、ズームを見せ切ってから次へ進む
+		var hold := maxf(fade_time, 0.05)
+		if line.bg_zoom > 0.0:
+			hold = maxf(hold, line.bg_zoom_time)
+		await _wait(hold)
 		await _run_fade(line, false)
 		return
 
@@ -554,16 +634,29 @@ func _wait_fixed(sec: float) -> void:
 
 
 func _apply_visuals(line: CutsceneLine) -> void:
-	if line.clear_background:
-		_fade_texture(_bg, null)
-	elif line.background:
-		_fade_texture(_bg, line.background)
+	var zoom := line if line.bg_zoom > 0.0 else null
+	if line.clear_background or line.background:
+		# 絵を差し替えるときは、古い絵が消えてから新しい絵でズームを始める。
+		# 先に始めると、消えていく古い絵がズームし始めてしまう
+		_pending_zoom = zoom
+		if _bg_zoom_tween and _bg_zoom_tween.is_valid():
+			_bg_zoom_tween.kill()
+		_fade_texture(_bg, null if line.clear_background else line.background)
+	elif zoom:
+		_start_bg_zoom(zoom)
 	if line.bg_hide >= 0.0:
 		_fade_bg_hide(line.bg_hide)
 	if line.bg_pattern >= 0:
 		_set_bg_pattern(line.bg_pattern)
 
 	_show_popup(line)
+	if line.clear_props or line.prop:
+		if line.clear_props:
+			_props.clear()
+		if line.prop and not _props.has(line.prop):
+			_props.append(line.prop)
+		for r in [_left, _right]:
+			_update_prop(r)
 	_update_portrait(_left, line.left, line.clear_left, line.slide_in, true)
 	_update_portrait(_right, line.right, line.clear_right, line.slide_in, false)
 	if line.clear_left:
@@ -609,6 +702,7 @@ func _set_talking(speaking: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_spotlight()
 	if not (_playing or _previewing) or not animate_portrait:
 		return
 	_talk_timer += delta
@@ -694,6 +788,32 @@ func _update_parts(rect: TextureRect) -> void:
 			continue
 		node.texture = _part_texture(rect.texture, part.to_lower())
 		node.visible = false
+	_update_prop(rect)
+
+
+## このイベントの重ねる絵（CutsceneData.props）のうち、いまの立ち絵に当たるものを重ねる。
+## 位置と倍率は立ち絵のキャンバスのピクセルなので、画面での立ち絵の倍率を掛けて置く
+func _update_prop(rect: TextureRect) -> void:
+	if rect == null:
+		return
+	var node: TextureRect = rect.get_node_or_null(^"Prop")
+	if node == null:
+		return
+	var prop: PortraitProp = null
+	if rect.texture:
+		for p in _props:
+			if p and p.texture and p.targets.has(rect.texture):
+				prop = p
+				break
+	node.visible = prop != null
+	if prop == null:
+		node.texture = null
+		return
+	var ts := rect.texture.get_size()
+	var k := rect.size.x / ts.x if ts.x > 0.0 else 1.0
+	node.texture = prop.texture
+	node.position = prop.position * k
+	node.size = prop.texture.get_size() * prop.scale * k
 
 
 ## "OB_a.png" から "OB_a_eye.png" のような差分を引く
@@ -774,11 +894,13 @@ func _fade_texture(rect: TextureRect, tex: Texture2D) -> void:
 		if t:
 			t.finished.connect(func() -> void:
 				if rect.modulate.a <= 0.01:
-					rect.texture = null)
+					rect.texture = null
+					_on_texture_swapped(rect))
 		return
 	if rect.texture == null:
 		rect.texture = tex
 		rect.modulate.a = 0.0
+		_on_texture_swapped(rect)
 		_fade_alpha(rect, 1.0, fade_time)
 		return
 	# 既に何か出ているときは一度落としてから差し替える（簡易クロスフェード）
@@ -786,7 +908,19 @@ func _fade_texture(rect: TextureRect, tex: Texture2D) -> void:
 	if t2:
 		t2.finished.connect(func() -> void:
 			rect.texture = tex
+			_on_texture_swapped(rect)
 			_fade_alpha(rect, 1.0, fade_time * 0.5))
+
+
+## 絵が差し替わった瞬間。背景ならズームを元に戻し、そのコマのズームがあれば始める
+func _on_texture_swapped(rect: TextureRect) -> void:
+	if rect != _bg:
+		return
+	_reset_bg_zoom()
+	var zoom := _pending_zoom
+	_pending_zoom = null
+	if zoom and _bg.texture:
+		_start_bg_zoom(zoom)
 
 
 ## 絵の出し入れ（modulate:a）の Tween。同じ絵に対しては常に最新の1本だけを生かす。
@@ -844,6 +978,55 @@ func _fade_backdrop(to: float) -> void:
 		_backdrop_tween.kill()
 	_backdrop.color = Color(backdrop_color, _backdrop.color.a)
 	_backdrop_tween = _tween(_backdrop, "color:a", to * backdrop_color.a, fade_time)
+
+
+## イベントの締め。立ち絵を左右へはけさせ、窓を消し、暗転する。
+## このあと _clear_all() が幕を外してゲーム画面へ戻す。
+## 先に窓を消すと、立ち絵だけが画面に浮いて見えるため、この順にしている
+func _exit_all() -> void:
+	await _exit_cast()
+	# 3. 暗転。背景の絵を消しながら暗幕を下ろす
+	if _bg and _bg.texture:
+		_fade_texture(_bg, null)
+	if _backdrop and cover_game:
+		_fade_backdrop(1.0)
+		await _wait_fixed(fade_time + end_black_hold)
+
+
+## 立ち絵を左右へはけさせてから、窓を消す。既に片付いていれば何もしない
+func _exit_cast() -> void:
+	_hide_popup()
+	if _note_box:
+		_note_box.visible = false
+	# 1. 立ち絵を左右へはけさせる（左は左へ、右は右へ。動かしながら薄くする）
+	var moving := false
+	for side in [[_left, true], [_right, false]]:
+		var rect: TextureRect = side[0]
+		if rect == null or rect.texture == null or rect.modulate.a <= 0.01:
+			continue
+		var off := _screen().x * exit_distance
+		_tween(rect, "position:x", rect.position.x + (-off if side[1] else off), exit_time)
+		_fade_texture_over(rect, exit_time)
+		moving = true
+	if moving and exit_time > 0.0:
+		await _wait_fixed(exit_time)
+	# 2. 窓を消す
+	if _window.visible and window_fade_time > 0.0:
+		var tw := _tween(_window, "modulate:a", 0.0, window_fade_time)
+		await _wait_fixed(window_fade_time)
+		if tw and tw.is_valid():
+			tw.kill()
+	_window.visible = false
+	_window.modulate.a = 1.0
+
+
+## 立ち絵を time 秒かけて消し、消えきったら絵を外す
+func _fade_texture_over(rect: TextureRect, time: float) -> void:
+	var t := _fade_alpha(rect, 0.0, time)
+	if t:
+		t.finished.connect(func() -> void:
+			if rect.modulate.a <= 0.01:
+				rect.texture = null)
 
 
 func _clear_all() -> void:
@@ -924,6 +1107,7 @@ func _build_ui() -> void:
 	_bg.modulate.a = 0.0
 	add_child(_bg)
 	_setup_bg_material()
+	_build_spotlight()
 
 	_left = _make_portrait("PortraitLeft", true)
 	_right = _make_portrait("PortraitRight", false)
@@ -953,7 +1137,8 @@ func _build_ui() -> void:
 	_window.add_child(box)
 
 	_name_label = Label.new()
-	_name_label.add_theme_font_size_override("font_size", 26)
+	_name_label.add_theme_font_override("font", TALK_FONT)
+	_name_label.add_theme_font_size_override("font_size", name_font_size)
 	_name_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
 	box.add_child(_name_label)
 
@@ -961,7 +1146,10 @@ func _build_ui() -> void:
 	_text_label.bbcode_enabled = true
 	_text_label.scroll_active = false
 	_text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_text_label.add_theme_font_size_override("normal_font_size", 24)
+	_text_label.add_theme_font_override("normal_font", TALK_FONT)
+	_text_label.add_theme_font_override("bold_font", TALK_FONT)
+	_text_label.add_theme_font_size_override("normal_font_size", text_font_size)
+	_text_label.add_theme_font_size_override("bold_font_size", text_font_size)
 	box.add_child(_text_label)
 
 	_window.visible = false
@@ -1033,6 +1221,15 @@ func _make_portrait(node_name: String, is_left: bool) -> TextureRect:
 	# そのまま引き継ぐので、レイアウトを二重に計算しなくてよい
 	_add_overlay(rect, "Eye")
 	_add_overlay(rect, "Mouth")
+	# 手に持った物など、イベントごとに重ねる絵。目と口より手前に置く
+	var prop := TextureRect.new()
+	prop.name = "Prop"
+	prop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	prop.stretch_mode = TextureRect.STRETCH_SCALE
+	prop.texture_filter = rect.texture_filter
+	prop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prop.visible = false
+	rect.add_child(prop)
 	_layout_portrait(rect, is_left)
 	return rect
 
@@ -1078,6 +1275,7 @@ func _layout_portrait(rect: TextureRect, is_left: bool) -> void:
 	rect.position = Vector2(
 		_portrait_x(rect, is_left),
 		available - used.end.y * s + _portrait_offset(is_left).y)
+	_update_prop(rect)
 
 
 ## 透明な余白の量は絵ごとに違うので、キャンバスの端ではなく
@@ -1235,7 +1433,11 @@ func _dismiss_popup(kind: int) -> void:
 	if kind == CutsceneLine.PopupKind.MISS:
 		_break_popup()
 		return
+	# 引っ込める Tween も _popup_tween に持たせる。持たせないと、引っ込めている途中で
+	# 次のコマが別のポップアップを出したとき止められず、終わりの _hide_popup が
+	# 出たばかりの新しいほうを消してしまう（酒瓶→小指のように続けて出すと一瞬で消えた）
 	var tw := _new_tween()
+	_popup_tween = tw
 	tw.set_parallel(true)
 	tw.tween_property(_popup_root, "modulate:a", 0.0, popup_out_time)
 	tw.tween_property(_popup_root, "scale", Vector2(0.92, 0.92), popup_out_time)
@@ -1248,6 +1450,7 @@ func _break_popup() -> void:
 	var rect := Rect2(_popup_root.position, _popup_root.size)
 	var base := _popup_root.position
 	var tw := _new_tween()
+	_popup_tween = tw      # 引っ込めるときと同じ理由で、次のポップアップが止められるように
 	for i in 4:
 		var dx := 18.0 if i % 2 == 0 else -18.0
 		tw.tween_property(_popup_root, "position", base + Vector2(dx, 0.0), 0.045)
@@ -1595,6 +1798,152 @@ func _stop_shake() -> void:
 	_kill_shake()
 	offset = Vector2.ZERO
 	_layout_bg(0.0)
+
+
+# ─────────────────────────────── 背景のズーム
+
+
+## 背景の絵を line.bg_zoom 倍までズームする（ドアへ近づくカメラ）。
+##
+## 倍率は「一定の速さで近づいたときの見え方」で増やす（1 / 残りの距離）。
+## はじめはほとんど動かず、近づくほどぐんぐん大きくなるので、歩いて寄っていくように見える。
+## bg_zoom_to_black なら終わり際に背景を真っ黒へ落とす（くぐった先の暗闇）。
+## 暗さは背景シェーダーの bright で付ける（このシェーダーは modulate の色を掛けないため）
+func _start_bg_zoom(line: CutsceneLine) -> void:
+	if _bg == null:
+		return
+	if _bg_zoom_tween and _bg_zoom_tween.is_valid():
+		_bg_zoom_tween.kill()
+	var center := line.bg_zoom_center.clamp(Vector2.ZERO, Vector2.ONE)
+	# 中心は今の大きさの絵の上で決める（揺れの間は背景を少し広げている）
+	_bg.pivot_offset = _bg.size * center
+	var from := maxf(_bg.scale.x, 0.01)
+	var to := maxf(line.bg_zoom, 0.01)
+	var to_black := line.bg_zoom_to_black
+	if _stacking or line.bg_zoom_time <= 0.0:
+		_apply_bg_zoom(1.0, from, to, to_black)
+		return
+	_bg_zoom_tween = create_tween()
+	_bg_zoom_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_bg_zoom_tween.tween_method(
+		func(t: float) -> void: _apply_bg_zoom(t, from, to, to_black),
+		0.0, 1.0, line.bg_zoom_time)
+
+
+func _apply_bg_zoom(t: float, from: float, to: float, to_black: bool) -> void:
+	# 距離 1 から 1/(to/from) まで一定の速さで近づく。見かけの大きさは距離に反比例する
+	var near := from / to
+	var dist := lerpf(1.0, near, t)
+	_bg.scale = Vector2.ONE * (from / maxf(dist, 0.0001))
+	if to_black:
+		_set_bg_bright(1.0 - smoothstep(0.6, 1.0, t))
+
+
+## ズームと暗さを元に戻す
+func _reset_bg_zoom() -> void:
+	if _bg_zoom_tween and _bg_zoom_tween.is_valid():
+		_bg_zoom_tween.kill()
+	if _bg:
+		_bg.scale = Vector2.ONE
+	_set_bg_bright(1.0)
+
+
+## 背景の明るさ。シェーダーが読めなかったときは self_modulate で代わりに暗くする
+func _set_bg_bright(v: float) -> void:
+	if _bg_mat:
+		_bg_mat.set_shader_parameter(&"bright", v)
+	elif _bg:
+		_bg.self_modulate = Color(v, v, v)
+
+
+# ─────────────────────────────── スポットライト
+
+
+## 背景の上・立ち絵の下に、画面ぴったりの板を置く。光は足し算で重なるので、
+## 背景が黒いときだけ光の筋が見える（明るい背景の上では効かせない。_update_spotlight 参照）
+func _build_spotlight() -> void:
+	var sh := load("res://resources/shader/event_spotlight.gdshader") as Shader
+	if sh == null:
+		return
+	_spot_mat = ShaderMaterial.new()
+	_spot_mat.shader = sh
+	_spot = ColorRect.new()
+	_spot.name = "Spotlight"
+	_spot.color = Color.WHITE
+	_spot.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spot.material = _spot_mat
+	_spot.visible = false
+	add_child(_spot)
+
+
+## 光の強さと位置を毎フレーム決める。
+## 強さ = 背景の黒さ × 立ち絵の濃さ × 喋っているか。どれも Tween で動く値なので、
+## 背景の差し替え・立ち絵の出入り・話者の切り替えに合わせて光も勝手にフェードする
+func _update_spotlight() -> void:
+	if _spot == null:
+		return
+	var black := _black_amount() if spotlight and visible else 0.0
+	var a := _spot_for(_left, true, black)
+	var b := _spot_for(_right, false, black)
+	_spot.visible = a.z > 0.001 or b.z > 0.001
+	if not _spot.visible:
+		return
+	_spot_mat.set_shader_parameter(&"screen_size", _screen())
+	_spot_mat.set_shader_parameter(&"spot_a", a)
+	_spot_mat.set_shader_parameter(&"spot_b", b)
+	_spot_mat.set_shader_parameter(&"darken", spotlight_darken * maxf(a.z, b.z) * black)
+
+
+## 背景がどれだけ黒いか（0〜1）。暗幕だけ、または暗い絵が出ていれば黒。
+## 明るい絵が出ていればその濃さのぶんだけ黒くない
+func _black_amount() -> float:
+	var cover := _backdrop.color.a if _backdrop else 0.0
+	var bg_a := _bg.modulate.a if _bg and _bg.texture else 0.0
+	if bg_a <= 0.0:
+		return cover
+	if _is_dark(_bg.texture):
+		return maxf(cover, bg_a)
+	return cover * (1.0 - bg_a)
+
+
+func _is_dark(tex: Texture2D) -> bool:
+	if _dark_bg.has(tex):
+		return _dark_bg[tex]
+	var dark := false
+	var img := tex.get_image()
+	if img:
+		if img.is_compressed():
+			img = img.duplicate()
+			img.decompress()
+		# 大きい絵でも一瞬で測れるよう縮めてから一番明るい点を探す
+		if img.get_width() > 64:
+			img.resize(64, maxi(1, 64 * img.get_height() / img.get_width()), Image.INTERPOLATE_BILINEAR)
+		var brightest := 0.0
+		for y in img.get_height():
+			for x in img.get_width():
+				brightest = maxf(brightest, img.get_pixel(x, y).get_luminance())
+		dark = brightest <= spotlight_dark_threshold
+	_dark_bg[tex] = dark
+	return dark
+
+
+## 片側の光 (中心の x, 床の y, 強さ, 光源の y)。
+## 位置は立ち絵の立ち位置で決め、立ち絵が動いても光は動かさない
+## （退場で左右へはけるとき、光の中から歩いて出ていくように見せる）
+func _spot_for(rect: TextureRect, is_left: bool, black: float) -> Vector4:
+	if rect == null or rect.texture == null or black <= 0.0:
+		return Vector4.ZERO
+	var v := inverse_lerp(dim_amount, 1.0, rect.modulate.v) if dim_amount < 1.0 else 1.0
+	var amount := black * rect.modulate.a * lerpf(spotlight_dim, 1.0, clampf(v, 0.0, 1.0))
+	var ts := rect.texture.get_size()
+	var center := rect.size.x * 0.5
+	if ts.x > 0.0:
+		center = _used_rect(rect.texture).get_center().x * rect.size.x / ts.x
+	var x := _portrait_x(rect, is_left) + center
+	var screen := _screen()
+	var floor_y := screen.y - window_height - window_margin * 1.5 + _portrait_offset(is_left).y
+	return Vector4(x, floor_y, amount, spotlight_top)
 
 
 # ─────────────────────────────── 背景を隠す効果

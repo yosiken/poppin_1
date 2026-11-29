@@ -4,11 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://dxpb3h7f4b1gk" path="res://resources/texture/BG/event/BG-black.png" id="2_82dx4"]
 [ext_resource type="Texture2D" uid="uid://bapvuydl2abwd" path="res://resources/texture/OB_a.png" id="2_q87b5"]
 [ext_resource type="Texture2D" uid="uid://d1plbi1v65put" path="res://resources/texture/kanie_a.png" id="3_82dx4"]
-[ext_resource type="AudioStream" uid="uid://byl18mhr17j0o" path="res://resources/sound/bgm/bgm01.mp3" id="3_r8tqt"]
+[ext_resource type="AudioStream" uid="uid://bdwrqq6652bkc" path="res://resources/sound/bgm/bgm01.ogg" id="3_r8tqt"]
 [ext_resource type="Script" uid="uid://chyw4up7w6ec2" path="res://scripts/cutscene_data.gd" id="4_rr3ph"]
 [ext_resource type="Texture2D" uid="uid://ba0ddqwaec28t" path="res://resources/texture/BG/event/BG-12.png" id="5_rr3ph"]
 [ext_resource type="Texture2D" uid="uid://cuog5g4r6fng2" path="res://resources/texture/OB_c.png" id="6_72ihu"]
 [ext_resource type="Texture2D" uid="uid://crp173i7rxh13" path="res://resources/texture/OB_b.png" id="7_8atj6"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="9_72ihu"]
 
 [sub_resource type="Resource" id="Resource_r35ad"]
 script = ExtResource("1_r35ad")

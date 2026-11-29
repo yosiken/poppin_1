@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://15w8jl1sk543" path="res://resources/texture/BG/event/BG-07.png" id="5_0aqf8"]
 [ext_resource type="Texture2D" uid="uid://38jk5kyyvpaj" path="res://resources/texture/OB_d.png" id="7_0aqf8"]
 [ext_resource type="Texture2D" uid="uid://b2s3yp5mgomfh" path="res://resources/texture/event/popup/POP-28.png" id="8_g0rfd"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="10_a56xp"]
 [ext_resource type="Texture2D" uid="uid://s4l06l22rner" path="res://resources/texture/event/popup/MISS-05.png" id="91_art"]
 
 [sub_resource type="Resource" id="Resource_tuajt"]

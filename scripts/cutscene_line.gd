@@ -90,6 +90,25 @@ enum Fade {
 @export_range(0.0, 48.0, 1.0) var shake := 0.0
 ## 揺れが収まるまでの秒数。0 なら Cutscene 側の既定値を使う
 @export_range(0.0, 2.0, 0.05) var shake_time := 0.0
+## 背景の絵をズームする倍率。0 ならズームしない（前のコマのズームもそのまま）。
+## ドアへ歩いて近づくように、はじめはゆっくり、近づくほど速く大きくなる。
+## 背景の絵を差し替えると元の大きさへ戻る
+@export_range(0.0, 12.0, 0.1) var bg_zoom := 0.0
+## ズームの中心。背景の絵の中の位置（左上 0,0 〜 右下 1,1）
+@export var bg_zoom_center := Vector2(0.5, 0.5)
+## ズームにかける秒数。本文の無いコマは、ズームが終わるまで待ってから次へ進む
+@export_range(0.1, 10.0, 0.1) var bg_zoom_time := 3.0
+## ズームの終わり際に背景を真っ黒へ落とす（扉をくぐって暗闇へ入る）
+@export var bg_zoom_to_black := false
+
+# ─────────────────────────────── 立ち絵に重ねる絵
+@export_group("Prop")
+## このコマから立ち絵に重ねる絵（手に持った物の差し替えなど。PortraitProp）。
+## 一度出すと、外す（clear_props）までイベントの終わりまで重なり続ける。
+## イベントの最初から最後まで重ねるなら、CutsceneData の props に入れる
+@export var prop: PortraitProp
+## このコマで、重ねている絵を全部外す（CutsceneData の props も含む）
+@export var clear_props := false
 
 # ─────────────────────────────── ポップアップ（カットイン）
 @export_group("Popup")

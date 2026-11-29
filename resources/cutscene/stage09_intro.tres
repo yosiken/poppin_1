@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bipjwo4yrnqj2" path="res://resources/texture/BG/event/BG-11.png" id="7_3k5n3"]
 [ext_resource type="Texture2D" uid="uid://dkwr2qmqo0v4e" path="res://resources/texture/BG/event/BG-20.png" id="7_74h8k"]
 [ext_resource type="AudioStream" uid="uid://dear7wwc6t464" path="res://resources/sound/ジャン！.mp3" id="8_aqoq6"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="13_aa82q"]
 [ext_resource type="Texture2D" uid="uid://bujlgj1uy1kb4" path="res://resources/texture/event/popup/MISS-07.png" id="91_art"]
 [ext_resource type="AudioStream" uid="uid://dubfrc26wm0pa" path="res://resources/sound/voice/11_まだだ、まだ慌てるような時間じゃない.ogg" id="voice_11"]
 [ext_resource type="AudioStream" uid="uid://bdaf84nbxoq71" path="res://resources/sound/voice/18_一旦深呼吸しますね.ogg" id="voice_18"]
@@ -144,13 +145,6 @@ text = "歌の話だよね？"
 speaking = 1
 fade_sec = 3.0
 
-[sub_resource type="Resource" id="Resource_2wnsn"]
-script = ExtResource("1_58fq2")
-fade = 1
-fade_sec = 3.0
-bgm_stop = true
-inserted = true
-
 [sub_resource type="Resource" id="Resource_adj01"]
 script = ExtResource("1_58fq2")
 speaker = "OB"
@@ -177,6 +171,13 @@ script = ExtResource("1_58fq2")
 speaker = "カニエナガ"
 text = "歌う前から本気やな"
 speaking = 1
+
+[sub_resource type="Resource" id="Resource_2wnsn"]
+script = ExtResource("1_58fq2")
+fade = 1
+fade_sec = 3.0
+bgm_stop = true
+inserted = true
 
 [resource]
 script = ExtResource("4_blccb")

@@ -55,6 +55,11 @@ uniform float aspect = 1.7777778;
 // 輪が外へ流れる速さ。1 で「目ひとつぶん」進む
 uniform float radial_flow : hint_range(0.0, 2.0) = 0.35;
 
+// 絵の明るさ（掛け算）。1 でそのまま、0 で真っ黒。
+// 背景のズームで暗闇へ入るときに Cutscene 側が動かす。
+// modulate / self_modulate の色はこのシェーダーでは効かない（末尾の注記）ので、ここで掛ける
+uniform float bright : hint_range(0.0, 1.0) = 1.0;
+
 
 // 画面をまたぐ四角い目。offset はセル単位のずれ
 vec2 grid_uv(vec2 uv, float cells, vec2 offset) {
@@ -131,5 +136,5 @@ void fragment() {
 	// 入っているので、Cutscene 側のフェード（modulate.a を動かす）が
 	// そのまま効く。alpha は元の絵の位置のものを使うので、
 	// モザイクで端がにじむこともない
-	COLOR = vec4(rgb, COLOR.a);
+	COLOR = vec4(rgb * bright, COLOR.a);
 }

@@ -12,3 +12,7 @@ extends Resource
 ## イベント終了時に立ち絵と背景を消すか。
 ## OP/ED のように次が無い場面では true、ステージ開始前の会話などでは自然に消える
 @export var clear_on_finish := true
+
+## このイベントの間だけ立ち絵に重ねる絵（PortraitProp）。
+## 例: OP だけ、OB の手に持った物を缶ビールにする
+@export var props: Array[PortraitProp] = []

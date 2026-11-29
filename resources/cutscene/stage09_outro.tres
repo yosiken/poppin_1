@@ -4,14 +4,16 @@
 [ext_resource type="Texture2D" uid="uid://bapvuydl2abwd" path="res://resources/texture/OB_a.png" id="2_836e4"]
 [ext_resource type="Texture2D" uid="uid://dxpb3h7f4b1gk" path="res://resources/texture/BG/event/BG-black.png" id="2_ejyft"]
 [ext_resource type="Texture2D" uid="uid://dkibn8kb1y5ru" path="res://resources/texture/BG/event/BG-21.png" id="2_r7c1k"]
-[ext_resource type="AudioStream" uid="uid://bnj02htuljvh1" path="res://resources/sound/bgm/event01.ogg" id="3_oj5kc"]
 [ext_resource type="Texture2D" uid="uid://d1plbi1v65put" path="res://resources/texture/kanie_a.png" id="3_pelsk"]
 [ext_resource type="Script" uid="uid://chyw4up7w6ec2" path="res://scripts/cutscene_data.gd" id="4_ejyft"]
+[ext_resource type="AudioStream" uid="uid://b02scfh7fyjmt" path="res://resources/sound/tutorial_fanfare.ogg" id="5_pk7to"]
 [ext_resource type="Texture2D" uid="uid://bipjwo4yrnqj2" path="res://resources/texture/BG/event/BG-11.png" id="5_r7c1k"]
 [ext_resource type="Texture2D" uid="uid://dxgjuvi2hkg5n" path="res://resources/texture/event/popup/POP-21.png" id="6_oj5kc"]
+[ext_resource type="AudioStream" uid="uid://87ax7e1hx4j7" path="res://resources/sound/bgm/Crossing_the_Stone_Pass.ogg" id="8_lmk6y"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="13_n0jg0"]
 [ext_resource type="AudioStream" uid="uid://cjb0mktys71b5" path="res://resources/sound/voice/20_やったー!.ogg" id="voice_20"]
-[ext_resource type="AudioStream" uid="uid://djn8tpu21jeff" path="res://resources/sound/voice/55_ふー、経験が生きたな.ogg" id="voice_55"]
 [ext_resource type="AudioStream" uid="uid://dl27wtifet3if" path="res://resources/sound/voice/39-無題.ogg" id="voice_39"]
+[ext_resource type="AudioStream" uid="uid://djn8tpu21jeff" path="res://resources/sound/voice/55_ふー、経験が生きたな.ogg" id="voice_55"]
 
 [sub_resource type="Resource" id="Resource_t1p1n"]
 script = ExtResource("1_t1p1n")
@@ -21,7 +23,8 @@ speaking = 2
 right = ExtResource("2_836e4")
 background = ExtResource("2_r7c1k")
 fade = 5
-bgm = ExtResource("3_oj5kc")
+bgm_stop = true
+sfx = ExtResource("5_pk7to")
 voice = ExtResource("voice_20")
 
 [sub_resource type="Resource" id="Resource_836e4"]
@@ -37,6 +40,7 @@ speaker = "OB"
 text = "天城！　『天城越え』！　OBやりとげました"
 speaking = 2
 background = ExtResource("5_r7c1k")
+bgm = ExtResource("8_lmk6y")
 
 [sub_resource type="Resource" id="Resource_ejyft"]
 script = ExtResource("1_t1p1n")
@@ -44,6 +48,19 @@ speaker = "カニエナガ"
 text = "ほんまに山越えたんかい！"
 speaking = 1
 left = ExtResource("3_pelsk")
+
+[sub_resource type="Resource" id="Resource_adj01"]
+script = ExtResource("1_t1p1n")
+speaker = "OB"
+text = "ふー、経験が生きたな"
+speaking = 2
+voice = ExtResource("voice_55")
+
+[sub_resource type="Resource" id="Resource_adj02"]
+script = ExtResource("1_t1p1n")
+speaker = "カニエナガ"
+text = "何の経験なの……"
+speaking = 1
 
 [sub_resource type="Resource" id="Resource_r7c1k"]
 script = ExtResource("1_t1p1n")
@@ -75,11 +92,25 @@ speaking = 1
 background = ExtResource("2_ejyft")
 bgm_stop = true
 
+[sub_resource type="Resource" id="Resource_adj03"]
+script = ExtResource("1_t1p1n")
+speaker = "OB"
+text = "カニエナガ、やっと帰れるよー！　宴会する？　飲み会する？"
+speaking = 2
+voice = ExtResource("voice_39")
+
+[sub_resource type="Resource" id="Resource_adj04"]
+script = ExtResource("1_t1p1n")
+speaker = "カニエナガ"
+text = "気ぃ早いわ！　まだ一個残っとるやろ"
+speaking = 1
+
 [sub_resource type="Resource" id="Resource_a5mrr"]
 script = ExtResource("1_t1p1n")
 speaker = "OB"
 text = "最後は何？"
 speaking = 2
+bgm_stop = true
 
 [sub_resource type="Resource" id="Resource_5pxq3"]
 script = ExtResource("1_t1p1n")
@@ -95,32 +126,6 @@ fade = 1
 fade_sec = 3.0
 bgm_stop = true
 inserted = true
-
-[sub_resource type="Resource" id="Resource_adj01"]
-script = ExtResource("1_t1p1n")
-speaker = "OB"
-text = "ふー、経験が生きたな"
-speaking = 2
-voice = ExtResource("voice_55")
-
-[sub_resource type="Resource" id="Resource_adj02"]
-script = ExtResource("1_t1p1n")
-speaker = "カニエナガ"
-text = "何の経験なの……"
-speaking = 1
-
-[sub_resource type="Resource" id="Resource_adj03"]
-script = ExtResource("1_t1p1n")
-speaker = "OB"
-text = "カニエナガ、やっと帰れるよー！　宴会する？　飲み会する？"
-speaking = 2
-voice = ExtResource("voice_39")
-
-[sub_resource type="Resource" id="Resource_adj04"]
-script = ExtResource("1_t1p1n")
-speaker = "カニエナガ"
-text = "気ぃ早いわ！　まだ一個残っとるやろ"
-speaking = 1
 
 [resource]
 script = ExtResource("4_ejyft")

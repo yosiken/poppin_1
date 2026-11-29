@@ -218,14 +218,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	# Enter はクレジット全体のスキップ。送りとは別扱いにする（イベントと同じ）
-	if event is InputEventKey:
+	# コントローラーでは OPTIONS（pogo_menu）がスキップ
+	var skip_pressed := event.is_action_pressed(&"pogo_menu")
+	if not skip_pressed and event is InputEventKey:
 		var key := event as InputEventKey
 		var is_enter := key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER
-		if key.pressed and not key.echo and is_enter:
-			_skip = true
-			_advance = true          # 待っているループも抜けさせる
-			get_viewport().set_input_as_handled()
-			return
+		skip_pressed = key.pressed and not key.echo and is_enter
+	if skip_pressed:
+		_skip = true
+		_advance = true          # 待っているループも抜けさせる
+		get_viewport().set_input_as_handled()
+		return
 
 	# 送りは Space / クリック / チャージボタン
 	var pressed := event.is_action_pressed(&"pogo_charge")
