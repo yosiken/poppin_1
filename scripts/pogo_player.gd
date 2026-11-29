@@ -46,6 +46,14 @@ const UP := Vector2.UP
 ## この値以上のチャージで発射したときだけ掛け声（jump_voice）を重ねる
 @export_range(0.0, 1.0, 0.05) var voice_charge_threshold := 0.15
 
+## 高い所から落ちた勢いで、ふだんより高く飛んだときに驚く声（ボイスの big_jump）を鳴らす境目。
+## 「ふだん」は、平らな所で満タンのためジャンプを続けたときに落ち着く打ち上げの速さ
+## （2回目以降のジャンプの高さ。PogoStats から計算する）。打ち上げの真上向きの速さが
+## その何倍を超えたら鳴らすか。1.08 で、今の数値なら 470px ほど（画面の高さの6割ほど）
+## 落ちてからのためジャンプが当たる（実測。2026-11-29）。ふだんの連続ジャンプは
+## 0.9〜1.04 倍なので鳴らない
+@export_range(1.0, 2.0, 0.01) var surprise_jump_ratio := 1.08
+
 ## 壁(32°超)の滑落SEを鳴らした後、次に鳴らせるまでのクールタイム (秒)。
 ## ブロックの継ぎ目などで接触が一瞬途切れても連続で鳴らないようにする
 @export_range(0.0, 3.0, 0.05) var slip_se_cooldown := 0.6
@@ -336,7 +344,12 @@ func _resolve_ground(normal: Vector2, delta: float) -> void:
 		# Voice が居ない画面（サンプルシーンなど）では今までの1本を毎回鳴らす
 		_play(_sfx_sjump)
 		if Voice.available():
-			Voice.say(&"super_jump" if is_super else &"jump")
+			if is_super:
+				Voice.say(&"super_jump")
+			elif _is_surprise_jump(out):
+				Voice.say(&"big_jump")
+			else:
+				Voice.say(&"jump")
 		else:
 			_play(_sfx_voice)
 		charged_jump.emit(c, is_super)
@@ -345,6 +358,20 @@ func _resolve_ground(normal: Vector2, delta: float) -> void:
 	#    こうしないと is_action_just_pressed が二度と発火せず、次の着地でチャージが効かなくなる
 	if Input.is_action_pressed(&"pogo_charge"):
 		_charge_hold_timer = _s("charge_hold_time")
+
+
+## ふだんのためジャンプより、はっきり高く打ち上がったか。
+##
+## 平らな所で満タンのためジャンプを続けると、打ち上げの速さは
+## v = 反射(restitution × charge_restitution_mult) × v + bounce_add × charge_mult
+## の釣り合う所（v = bounce_add × charge_mult ÷ (1 − 反射)）に落ち着く。これが「ふだんの一番高いジャンプ」。
+## 高い所から落ちると進入の速さが大きいぶん、これを超えて打ち上がる
+func _is_surprise_jump(launch: Vector2) -> bool:
+	var keep := _s("restitution") * _s("charge_restitution_mult")
+	if keep >= 1.0:
+		return false
+	var usual := _s("bounce_add") * _s("charge_mult") / (1.0 - keep)
+	return -launch.y > usual * surprise_jump_ratio
 
 
 ## Effekseer が使える環境かを調べ、使えるならエフェクトを読み込む。

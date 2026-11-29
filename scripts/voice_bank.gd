@@ -17,6 +17,9 @@ extends Resource
 @export var jump: VoiceSet
 ## スーパージャンプで飛んだとき
 @export var super_jump: VoiceSet
+## 高い所から落ちた勢いで、ふだんのためジャンプより高く飛んだとき（驚く声）。
+## 鳴るときは jump の代わりに鳴る。どれだけ高ければ鳴るかは PogoPlayer.surprise_jump_ratio
+@export var big_jump: VoiceSet
 
 @export_group("失敗")
 ## ステージの外へ落ちたとき

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VoiceBank" load_steps=63 format=3]
+[gd_resource type="Resource" script_class="VoiceBank" load_steps=65 format=3]
 
 [ext_resource type="Script" path="res://scripts/voice_bank.gd" id="bank_script"]
 [ext_resource type="Script" path="res://scripts/voice_set.gd" id="set_script"]
@@ -48,6 +48,7 @@
 [ext_resource type="AudioStream" path="res://resources/sound/voice/23_いや!.ogg" id="v23"]
 [ext_resource type="AudioStream" path="res://resources/sound/voice/25_へ！？.ogg" id="v25"]
 [ext_resource type="AudioStream" path="res://resources/sound/voice/31_どへっ.ogg" id="v31"]
+[ext_resource type="AudioStream" path="res://resources/sound/voice/57_えー!.ogg" id="v57"]
 
 [sub_resource type="Resource" id="set_jump"]
 script = ExtResource("set_script")
@@ -65,6 +66,16 @@ chance = 1.0
 cooldown = 0.0
 priority = 2
 wait_turn = false
+
+[sub_resource type="Resource" id="set_big_jump"]
+script = ExtResource("set_script")
+streams = Array[AudioStream]([ExtResource("v57"), ExtResource("v26"), ExtResource("v25")])
+chance = 1.0
+cooldown = 4.0
+priority = 2
+wait_turn = false
+normal_chance = 0.6
+normal_cooldown = 15.0
 
 [sub_resource type="Resource" id="set_fall"]
 script = ExtResource("set_script")
@@ -176,6 +187,7 @@ wait_turn = true
 script = ExtResource("bank_script")
 jump = SubResource("set_jump")
 super_jump = SubResource("set_super_jump")
+big_jump = SubResource("set_big_jump")
 fall = SubResource("set_fall")
 hazard = SubResource("set_hazard")
 respawn = SubResource("set_respawn")
