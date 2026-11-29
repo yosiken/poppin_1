@@ -12,6 +12,8 @@
 [ext_resource type="Resource" uid="uid://dq5uf2tf26oud" path="res://resources/cutscene/stage05_intro.tres" id="cut_intro"]
 [ext_resource type="Resource" uid="uid://biaua5542h66b" path="res://resources/cutscene/stage05_outro.tres" id="cut_outro"]
 [ext_resource type="Texture2D" uid="uid://d37rfdc7sjkry" path="res://resources/texture/foods.png" id="tex_goal"]
+[ext_resource type="Resource" uid="uid://dk41p153nqn0x" path="res://resources/terrain_look_default.tres" id="look_default"]
+[ext_resource type="Resource" path="res://resources/ground_pattern_grass.tres" id="pattern_grass"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_thbjj"]
 size = Vector2(56, 56)
@@ -324,6 +326,8 @@ polygon = PackedVector2Array(-600, -60, 600, -60, 610, 207, -676, 212)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block00")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block01" type="Polygon2D" parent="Graphics" unique_id=976301114]
 texture_filter = 1
@@ -336,6 +340,8 @@ polygon = PackedVector2Array(-200, -30, 73, -61, 306, -96, 564, -152, 796, -207,
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block01")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block02" type="Polygon2D" parent="Graphics" unique_id=829204893]
 texture_filter = 1
@@ -349,6 +355,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block02")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block03" type="Polygon2D" parent="Graphics" unique_id=820530049]
 texture_filter = 1
@@ -362,6 +370,8 @@ polygon = PackedVector2Array(-202, -68, 198, -68, 198, -8, -202, -8)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block03")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block11" type="Polygon2D" parent="Graphics" unique_id=1499154697]
 texture_filter = 1
@@ -375,6 +385,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 202.50012, 2.820877, -92.5, 0.
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block11")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block14" type="Polygon2D" parent="Graphics" unique_id=168710255]
 texture_filter = 1
@@ -388,6 +400,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 202.50012, 2.820877, -92.5, 0.
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block14")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block15" type="Polygon2D" parent="Graphics" unique_id=1460423203]
 texture_filter = 1
@@ -401,6 +415,8 @@ polygon = PackedVector2Array(-95.00006, -29.619232, 200, -30, 202.50012, 2.82087
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block15")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block10" type="Polygon2D" parent="Graphics" unique_id=1478930888]
 texture_filter = 1
@@ -413,6 +429,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block10")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block04" type="Polygon2D" parent="Graphics" unique_id=714942650]
 texture_filter = 1
@@ -426,6 +444,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block04")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block12" type="Polygon2D" parent="Graphics" unique_id=1955416585]
 texture_filter = 1
@@ -438,6 +458,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block12")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block13" type="Polygon2D" parent="Graphics" unique_id=674689296]
 texture_filter = 1
@@ -450,6 +472,8 @@ polygon = PackedVector2Array(-200, -30, -110, -80, -3, -96, 99, -85, 200, -30, 2
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block13")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block08" type="Polygon2D" parent="Graphics" unique_id=1361500573]
 texture_filter = 1
@@ -463,6 +487,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block08")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block09" type="Polygon2D" parent="Graphics" unique_id=2014998160]
 texture_filter = 1
@@ -476,6 +502,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block09")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block05" type="Polygon2D" parent="Graphics" unique_id=1973005066]
 texture_filter = 1
@@ -488,6 +516,8 @@ polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
 script = ExtResource("8_yvibb")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block05")
+outline_look = ExtResource("look_default")
+ground_pattern = ExtResource("pattern_grass")
 
 [node name="Gfx_Block06" type="Polygon2D" parent="Graphics" unique_id=357406430]
 texture_filter = 1

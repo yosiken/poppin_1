@@ -29,10 +29,25 @@ const BODY_SLACK := 64.0
 ## クリア時に組み込みのオーバーレイを出すか
 @export var built_in_overlay := true
 
+## アイテムの絵を黒いシルエットにし、白い縁と光を付けて逆光のように見せる。
+## 何のアイテムかが分かるとシナリオのネタバレになるため。
+## ゲーム中だけ効く（エディタでは元の絵のまま見える）
+@export var silhouette := true
+
+const SILHOUETTE_SHADER := preload("res://resources/shader/goal_silhouette.gdshader")
+## 縁と光を描くために、絵の周りへ足す透明な余白（テクスチャのpx）。
+## シェーダーの glow_width より大きくする
+const SILHOUETTE_PAD := 12
+## クリア表示の見出しのフォント（Noto Sans JP Black）
+const HEADING_FONT := preload("res://resources/font/font_heading.tres")
+
 # ─────────────────────────────── 内部状態
 var _sprite: Sprite2D
 var _shape_node: CollisionShape2D
 var _rect: RectangleShape2D
+## 判定の大きさに使う1コマの大きさ。シルエット用に余白付きの絵へ差し替えたあとも、
+## 元の絵の大きさで判定を作るために覚えておく
+var _frame_size := Vector2.ZERO
 var _reached := false
 ## 経過時間。実時間ではなく物理ステップの積算で測る
 var _elapsed := 0.0
@@ -50,6 +65,8 @@ func _ready() -> void:
 	set_physics_process(not Engine.is_editor_hint())
 	if Engine.is_editor_hint():
 		return
+	if silhouette:
+		_apply_silhouette()
 	body_entered.connect(_on_body_entered)
 
 
@@ -154,11 +171,49 @@ func _apply_shape() -> void:
 		_shape_node.shape = _rect
 
 	# スプライトシートの場合、見えているのは1コマぶんなので frame の大きさで測る
-	var frame_size := _sprite.texture.get_size()
-	frame_size.x /= float(maxi(_sprite.hframes, 1))
-	frame_size.y /= float(maxi(_sprite.vframes, 1))
-	_rect.size = frame_size * _sprite.scale * hit_scale
+	if _frame_size == Vector2.ZERO:
+		_frame_size = _sprite.texture.get_size()
+		_frame_size.x /= float(maxi(_sprite.hframes, 1))
+		_frame_size.y /= float(maxi(_sprite.vframes, 1))
+	_rect.size = _frame_size * _sprite.scale * hit_scale
 	_shape_node.position = _sprite.position
+
+
+# ═══════════════════════════════ シルエット
+
+## 見えている1コマを切り出し、周りに余白を足したテクスチャへ差し替えて、
+## シルエットのシェーダーを掛ける。
+##
+## 食べ物の絵（foods.png）は1コマ 80px で、絵がコマの端まで届いている。
+## そのままだと縁と光を描く場所が無く、隣のコマの絵も拾ってしまうので切り出す
+func _apply_silhouette() -> void:
+	if _sprite == null or _sprite.texture == null:
+		return
+	var src := _sprite.texture.get_image()
+	if src == null:
+		return
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var cols := maxi(_sprite.hframes, 1)
+	var rows := maxi(_sprite.vframes, 1)
+	var fw := src.get_width() / cols
+	var fh := src.get_height() / rows
+	var region := Rect2i(_sprite.frame_coords.x * fw, _sprite.frame_coords.y * fh, fw, fh)
+	if _sprite.region_enabled:
+		region = Rect2i(_sprite.region_rect)
+	var out := Image.create(region.size.x + SILHOUETTE_PAD * 2, region.size.y + SILHOUETTE_PAD * 2,
+		false, Image.FORMAT_RGBA8)
+	out.blit_rect(src, region, Vector2i(SILHOUETTE_PAD, SILHOUETTE_PAD))
+	# 余白は上下左右に同じだけ足すので、中心（＝見た目の位置）は変わらない
+	_sprite.region_enabled = false
+	_sprite.hframes = 1
+	_sprite.vframes = 1
+	_sprite.frame = 0
+	_sprite.texture = ImageTexture.create_from_image(out)
+	var mat := ShaderMaterial.new()
+	mat.shader = SILHOUETTE_SHADER
+	_sprite.material = mat
 
 
 # ═══════════════════════════════ クリア表示
@@ -181,15 +236,17 @@ func _show_overlay(clear_time: float) -> void:
 	box.add_theme_constant_override("separation", 16)
 	_overlay.add_child(box)
 
-	_add_label(box, "GAME CLEAR", 64, Color(1.0, 0.92, 0.4))
-	_add_label(box, "TIME  %.2f" % clear_time, 32, Color(0.9, 0.94, 1.0))
-	_add_label(box, "[R] RETRY", 20, Color(0.65, 0.7, 0.8))
+	_add_label(box, "GAME CLEAR", 64, Color(1.0, 0.92, 0.4), HEADING_FONT)
+	_add_label(box, "TIME  %.2f" % clear_time, 32, Color(0.9, 0.94, 1.0), HEADING_FONT)
+	_add_label(box, "[R / △] RETRY", 20, Color(0.65, 0.7, 0.8))
 
 
-func _add_label(parent: Node, text: String, size: int, color: Color) -> void:
+func _add_label(parent: Node, text: String, size: int, color: Color, font: Font = null) -> void:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if font:
+		label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)

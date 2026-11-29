@@ -69,7 +69,20 @@ func activate(index: int) -> bool:
 		var item := list[i].get_item()
 		if item:
 			item.set_active(i == index)
+		# 落下床も今の区画のものだけ効かせる。区画は 3x2 に並んでいるので、
+		# 下の段の区画で高く跳ぶと、上の段の区画の落下床（y 1380〜1480）に届いてしまう。
+		# 区画6は開始位置が高く、その場で跳ねるだけで区画3の落下床に触れて死んでいた
+		for h in _hazards_in(list[i]):
+			h.set_deferred(&"monitoring", i == index)
 	return true
+
+
+func _hazards_in(n: Node) -> Array[Hazard]:
+	var out: Array[Hazard] = []
+	for c in n.find_children("*", "Area2D", true, false):
+		if c is Hazard:
+			out.append(c as Hazard)
+	return out
 
 
 ## ステージ全体の範囲。CameraBounds の外接矩形。

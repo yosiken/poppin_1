@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ScreenFilter" format=3 uid="uid://dgnq7gvyar81g"]
+
+[ext_resource type="Script" uid="uid://degv18b7hepmh" path="res://scripts/screen_filter.gd" id="1_sf"]
+
+[resource]
+script = ExtResource("1_sf")
+shadow_color = Color(0.07, 0.045, 0.19, 1)
+midtone_color = Color(0.42, 0.3, 0.56, 1)
+highlight_color = Color(1, 0.68, 0.55, 1)
+tone_strength = 0.57
+contrast = 1.2
+brightness = -0.05
+vignette = 0.0

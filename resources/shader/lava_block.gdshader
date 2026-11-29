@@ -40,6 +40,10 @@ uniform float shimmer_speed = 2.6;
 uniform float shimmer_size = 0.035;
 uniform float shimmer_strength : hint_range(0.0, 1.0) = 0.12;
 
+// 発光。熱いところだけ 1.0 を超える明るさにして、画面のグレア（Main の WorldEnvironment）を
+// 拾わせる。グレアは 1.0 を超えた所だけに掛かるので、ほかの絵はボケない。0 で光らない
+uniform float emission : hint_range(0.0, 4.0) = 1.4;
+
 
 /// 一番近い辺までの距離 (px)。内側が正
 float edge_distance(vec2 p) {
@@ -122,6 +126,10 @@ void fragment() {
 	// 縁そのもの
 	float line = 1.0 - smoothstep(line_width, line_width + 1.5, d);
 	col = mix(col, hot_color.rgb, line);
+
+	// 熱い筋と縁ほど強く光らせる（1.0 を超えた分がグレアになる）
+	float glow_mask = max(smoothstep(0.6, 1.0, hot), line);
+	col *= 1.0 + emission * glow_mask;
 
 	COLOR = vec4(col, COLOR.a);
 }

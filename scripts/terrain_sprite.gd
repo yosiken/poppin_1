@@ -122,7 +122,8 @@ extends Polygon2D
 
 
 @export_group("滑る面")
-## 跳ね返せない角度の面に線を引く。踏む前に「ここは滑る」と分かるようにする
+## 跳ね返せない角度の面に線を引く。踏む前に「ここは滑る」と分かるようにする。
+## 線は copy_from の当たり判定から引くので、copy_from が空・切れている絵（飾り）には出ない
 @export var slip_marks_enabled := true:
 	set(value):
 		slip_marks_enabled = value
@@ -134,10 +135,19 @@ extends Polygon2D
 		slip_color = value
 		_sync_slip_marks()
 
-## 線の太さ (px)。ワールドの px なので、ブロックの拡大率では変わらない
-@export var slip_width := 7.0:
+## 線の太さ (px)。ワールドの px なので、ブロックの拡大率では変わらない。
+## ボロノイ模様が見えるよう、模様を入れたときに 7 → 11 へ太くした
+@export var slip_width := 11.0:
 	set(value):
 		slip_width = value
+		_sync_slip_marks()
+
+## 線のマテリアル。既定は resources/slip_line_material.tres（ボロノイ模様、少し発光）。
+## 全部のブロックで同じものを使うので、.tres を開いて直せば全部の線が変わる。
+## 空にすると単色の線に戻る
+@export var slip_material: Material = preload("res://resources/slip_line_material.tres"):
+	set(value):
+		slip_material = value
 		_sync_slip_marks()
 
 ## これより立っている面には引かない (度)。
@@ -215,6 +225,13 @@ const STATS_PATH := "res://resources/pogo_stats_default.tres"
 
 
 func _ready() -> void:
+	# エディタでブロックを複製すると、同じマテリアルを何枚ものブロックで使い回すことがある
+	# （Stage03・Stage06 にある）。このスクリプトはシェーダーの入れ替えや影の下端を
+	# マテリアルへ書くので、使い回していると最後に書いたブロックの値が全部に乗る。
+	# 模様を入れたブロックと入れないブロックが同じマテリアルだと、両方が模様になる。
+	# 自分専用の複製に替えてから書く
+	if material is ShaderMaterial:
+		material = material.duplicate()
 	_apply()
 	# 変形の追従はエディタだけ。ゲーム中は地形が動かない
 	set_process(Engine.is_editor_hint() or _parallax_live())
@@ -232,6 +249,7 @@ func _process(delta: float) -> void:
 	# polygon の編集は _set で拾えるが、position や scale の変更は拾えない
 	if Engine.is_editor_hint() and _marks_xform != global_transform:
 		_sync_slip_marks()
+		_sync_outline()          # 線はワールド座標で引いているので、動かしたら引き直す
 	if _parallax_live():
 		_update_parallax(delta)
 
@@ -393,12 +411,39 @@ func _polygon_bottom_y() -> float:
 
 var _outline: Line2D
 
+## 縁取りの線に色調補正を掛けない（補正のあとに描いたのと同じ色で見える）。
+## ゲーム中に Stage が入れる（Stage.outline_unfiltered）。保存はしない。
+##
+## 線の描く順番はそのままにして、線の所に「補正しない」印を付ける
+## （outline_unfiltered.gdshader が画面の透明度を 0 にする）。補正（screen_filter.gdshader）は
+## 印の所だけ元の色を残す。線より後に描かれた絵（岩の壁・ゴールなど）が上に重なると印は消えるので、
+## 隠れている線は隠れたまま
+var outline_unfiltered := false:
+	set(value):
+		outline_unfiltered = value
+		_apply_outline_material()
+
+static var _unfiltered_mat: ShaderMaterial
+
+
+func _apply_outline_material() -> void:
+	if _outline == null or not is_instance_valid(_outline):
+		return
+	if outline_unfiltered:
+		if _unfiltered_mat == null:
+			_unfiltered_mat = ShaderMaterial.new()
+			_unfiltered_mat.shader = preload("res://resources/shader/outline_unfiltered.gdshader")
+		_outline.material = _unfiltered_mat
+	else:
+		_outline.material = null
+
 
 func _ensure_outline() -> void:
 	if _outline != null and is_instance_valid(_outline):
 		return
 	_outline = get_node_or_null(^"Outline") as Line2D
 	if _outline != null:
+		_apply_outline_material()
 		return
 	_outline = Line2D.new()
 	_outline.name = "Outline"
@@ -406,10 +451,13 @@ func _ensure_outline() -> void:
 	_outline.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	_outline.end_cap_mode = Line2D.LINE_CAP_ROUND
 	add_child(_outline)
+	_apply_outline_material()
 
 
 ## polygon の形に沿って輪郭線を引き直す
 func _sync_outline() -> void:
+	if not is_inside_tree():
+		return
 	if not _look_enabled() or polygon.size() < 2:
 		if _outline != null and is_instance_valid(_outline):
 			_outline.visible = false
@@ -428,8 +476,16 @@ func _sync_outline() -> void:
 		_outline.default_color = _look_color()
 		_outline.texture = null
 		_outline.texture_mode = Line2D.LINE_TEXTURE_NONE
-	var pts := PackedVector2Array(polygon)
-	pts.append(polygon[0])
+	# ブロックの拡大率で線の太さが変わらないよう、親の変形を打ち消してワールド座標で引く
+	# （SlipMarks と同じやり方）。本編のブロックは scale(0.24, 2.16) のように縦横別に
+	# 拡大されたものが多く、子の Line2D のままだと横の辺は太く、縦の辺は細くなって、
+	# width を変えても指定どおりの太さにならなかった
+	var xf := global_transform
+	_outline.transform = xf.affine_inverse()
+	var pts := PackedVector2Array()
+	for p in polygon:
+		pts.append(xf * p)
+	pts.append(xf * polygon[0])
 	_outline.points = pts
 
 
@@ -544,6 +600,12 @@ func _collision_points_world() -> PackedVector2Array:
 ## （Gfx_Block02 の scale(1.64, 1) など）、ローカルの傾きと、実際に
 ## プレイヤーが当たる傾きが違う
 func _slip_segments() -> Array:
+	# 線を引くのは、copy_from で当たり判定（CollisionPolygon2D）とつながっている絵だけ。
+	# 地形の絵を複製して作った飾り（BackGraphics の矢印の看板など）は、
+	# copy_from が切れていたり空だったりして、踏めない自分の形に線を引いていた
+	var src := get_node_or_null(copy_from) as CollisionPolygon2D if not copy_from.is_empty() else null
+	if src == null or src.disabled:
+		return []
 	var threshold := _slip_threshold()
 	if is_nan(threshold):
 		return []
@@ -590,6 +652,17 @@ func _ensure_marks() -> Node2D:
 	return _marks
 
 
+static var _white_tex: Texture2D
+
+## 白い 1px の絵（Line2D に UV を作らせるため）
+static func _white_texture() -> Texture2D:
+	if _white_tex == null:
+		var img := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		_white_tex = ImageTexture.create_from_image(img)
+	return _white_tex
+
+
 ## 滑る面の線を引き直す。
 ##
 ## Line2D は途切れた線を引けないので、面ご1本ずつ置く。
@@ -634,3 +707,9 @@ func _sync_slip_marks() -> void:
 		line.width = slip_width
 		line.default_color = slip_color
 		line.points = PackedVector2Array([segments[i][0], segments[i][1]])
+		# ボロノイのシェーダーは UV.y（線の幅方向）を使う。Line2D は絵を貼っていないと
+		# UV を作らないので、白い 1px の絵を伸ばして貼る（色は default_color のまま）
+		line.material = slip_material
+		line.texture = _white_texture() if slip_material != null else null
+		line.texture_mode = Line2D.LINE_TEXTURE_STRETCH if slip_material != null \
+			else Line2D.LINE_TEXTURE_NONE

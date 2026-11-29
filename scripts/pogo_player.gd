@@ -49,6 +49,11 @@ const UP := Vector2.UP
 ## 壁(32°超)の滑落SEを鳴らした後、次に鳴らせるまでのクールタイム (秒)。
 ## ブロックの継ぎ目などで接触が一瞬途切れても連続で鳴らないようにする
 @export_range(0.0, 3.0, 0.05) var slip_se_cooldown := 0.6
+## これより切り立った壁（法線の y の絶対値がこれ以下。0.26 でおよそ 75° 以上）は
+## 「滑る斜面」ではなく「ぶつかる壁」として扱い、滑る声（slip）は鳴らさない
+@export_range(0.0, 1.0, 0.01) var wall_bump_normal_y := 0.26
+## ぶつかる壁へこの速さ（px/秒、壁に向かう成分）以上で当たったら、ぶつかった声（bump）を鳴らす
+@export_range(0.0, 2000.0, 10.0) var wall_bump_min_speed := 250.0
 
 ## 着地時の土煙 (EffekseerEffect)。未設定なら LAND_EFFECT_PATH を実行時に読む。
 ##
@@ -375,12 +380,20 @@ func _spawn_land_effect(normal: Vector2, impact_speed: float) -> void:
 
 
 func _resolve_wall(normal: Vector2) -> void:
+	# ほぼ垂直の壁は「滑る」のではなく「ぶつかる」。速度を変える前に、壁へ向かう速さを測る
+	var is_upright := absf(normal.y) <= wall_bump_normal_y
+	var impact := -velocity.dot(normal)
 	# 滑落SEはクールタイム制。継ぎ目などで接触が一瞬途切れても連続で鳴らないようにする
 	if _slip_se_timer <= 0.0:
 		_play(_sfx_slip)
 		_slip_se_timer = slip_se_cooldown
-		# 声は効果音より長い間隔で（VoiceSet の cooldown）
-		Voice.say(&"slip")
+		# 声は効果音より長い間隔で（VoiceSet の cooldown）。
+		# 垂直の壁で「受験生の方」などが鳴るのはおかしいので、壁はぶつかった声だけにする。
+		# 壁へそっと触れただけ（沿って落ちているだけ）なら声は出さない
+		if not is_upright:
+			Voice.say(&"slip")
+		elif impact >= wall_bump_min_speed:
+			Voice.say(&"bump")
 
 	# 壁は跳ね返さない。沿って滑らせる。
 	# めり込む方向の成分だけ軽く押し返して(wall_bounce_scale)めり込みを防ぐ。

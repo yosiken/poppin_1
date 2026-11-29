@@ -219,9 +219,9 @@ shader_parameter/bounds = Vector4(1500, 1024, 150, 126)
 
 [sub_resource type="ShaderMaterial" id="Mat5Ledge"]
 shader = ExtResource("10_neon")
-shader_parameter/edges = PackedVector3Array(0.923077, 0.384615, 2311.54, 0, 1, 850, -1, 0, -2420, -0, -1, -1300, 1, 0, 2050)
+shader_parameter/edges = PackedVector3Array(0.923077, 0.384615, 2330.77, 0, 1, 900, -1, 0, -2420, -0, -1, -1300, 1, 0, 2050)
 shader_parameter/edge_count = 5
-shader_parameter/bounds = Vector4(2050, 850, 370, 450)
+shader_parameter/bounds = Vector4(2050, 900, 370, 400)
 
 [sub_resource type="ShaderMaterial" id="Mat5WallLeft"]
 shader = ExtResource("10_neon")
@@ -715,7 +715,7 @@ message = "同じ操作でも、跳ぶ場所で結果が変わる。\nゆるい�
 position = Vector2(300, 1050)
 
 [node name="Item" type="Area2D" parent="Tutorials/Tutorial5"]
-position = Vector2(2240, 750)
+position = Vector2(2240, 800)
 script = ExtResource("3_titem")
 
 [node name="Hints" type="Node2D" parent="Tutorials/Tutorial5"]
@@ -780,7 +780,7 @@ fill_color = Color(0.25, 0.72, 1, 1)
 
 [node name="Ledge" type="CollisionPolygon2D" parent="Tutorials/Tutorial5/Terrain"]
 material = SubResource("Mat5Ledge")
-polygon = PackedVector2Array(2050, 1090, 2150, 850, 2420, 850, 2420, 1300, 2050, 1300)
+polygon = PackedVector2Array(2050, 1140, 2150, 900, 2420, 900, 2420, 1300, 2050, 1300)
 script = ExtResource("4_terrain")
 fill_color = Color(0.16, 1, 0.45, 1)
 
@@ -857,9 +857,6 @@ size = Vector2(700, 800)
 
 [node name="Point1" type="Marker2D" parent="Tutorials/Tutorial6/RecoveryPoints"]
 position = Vector2(300, 150)
-
-[node name="Point2" type="Marker2D" parent="Tutorials/Tutorial6/RecoveryPoints"]
-position = Vector2(900, 1050)
 
 [node name="Terrain" type="StaticBody2D" parent="Tutorials/Tutorial6"]
 
