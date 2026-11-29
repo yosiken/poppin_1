@@ -190,6 +190,12 @@ var _in_tutorial := false:
 	set(value):
 		_in_tutorial = value
 		Voice.cyber = value      # チュートリアル中の声は機械越しの声にする
+		_apply_grid()
+## 方眼（DesignGrid）を出すかどうか。チュートリアルは練習場の雰囲気を出すために
+## 既定で出す（背景に半ば埋もれて、1000px ごとの太線がうっすら見える程度）。
+## 本編では出さない。F4 は今いる側（チュートリアル / 本編）の設定だけを切り替える
+var _grid_in_tutorial := true
+var _grid_in_stage := false
 ## チュートリアルを終えて、黒い画面でファンファーレを鳴らしている最中。入力を受け付けない
 var _tutorial_ending := false
 ## チュートリアル面で今どの区画(TutorialSection)を遊んでいるか。0 始まり
@@ -457,9 +463,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			clear_stage()
 			get_viewport().set_input_as_handled()
 		elif key == KEY_F4:
-			var grid := get_node_or_null(^"DesignGrid")
-			if grid:
-				grid.visible = not grid.visible
+			if _in_tutorial:
+				_grid_in_tutorial = not _grid_in_tutorial
+			else:
+				_grid_in_stage = not _grid_in_stage
+			_apply_grid()
 			get_viewport().set_input_as_handled()
 		elif key >= KEY_1 and key <= KEY_9 or key == KEY_0:
 			# 1〜9 でステージ1〜9、0 で10番目。
@@ -562,6 +570,13 @@ func load_tutorial(manual := true, section := 0) -> void:
 	_in_tutorial = true
 	_tutorial_index = maxi(section, 0)
 	await _swap_stage(tutorial, -1, manual)
+
+
+## 方眼の表示を、今いる側（チュートリアル / 本編）の設定に合わせる
+func _apply_grid() -> void:
+	var grid := get_node_or_null(^"DesignGrid") as CanvasItem
+	if grid:
+		grid.visible = _grid_in_tutorial if _in_tutorial else _grid_in_stage
 
 
 ## ステージの差し替え本体。index は stages 内の番号で、
