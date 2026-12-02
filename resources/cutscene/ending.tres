@@ -133,6 +133,12 @@ delay = 0.8
 note = "演出：酒瓶に小指をぶつける
 演出：ゴンッ！"
 
+[sub_resource type="Resource" id="Resource_end_kekkon"]
+script = ExtResource("1_3jl66")
+speaker = "オビラーたち"
+text = "大丈夫？結婚する？"
+note = "演出：OBとリスナーの大昔からの合言葉"
+
 [sub_resource type="Resource" id="Resource_oc4by"]
 script = ExtResource("1_3jl66")
 speaker = "OB"
@@ -159,7 +165,7 @@ note = "演出：間。………"
 [sub_resource type="Resource" id="Resource_0bwdq"]
 script = ExtResource("1_3jl66")
 speaker = "カニエナガ＆オビラーたち"
-text = "そういうとこやで……"
+text = "そういうとこだぞ。"
 note = "演出：THE END"
 
 [sub_resource type="Resource" id="Resource_bcojw"]
@@ -170,4 +176,4 @@ inserted = true
 
 [resource]
 script = ExtResource("3_5a5rl")
-lines = Array[ExtResource("1_3jl66")]([SubResource("Resource_3jl66"), SubResource("Resource_k0l5e"), SubResource("Resource_5a5rl"), SubResource("Resource_30hyx"), SubResource("Resource_end_think"), SubResource("Resource_wyrm4"), SubResource("Resource_uexjy"), SubResource("Resource_n2u2j"), SubResource("Resource_hxulm"), SubResource("Resource_end_stream"), SubResource("Resource_062e2"), SubResource("Resource_end_door"), SubResource("Resource_end_sake"), SubResource("Resource_7h71w"), SubResource("Resource_oc4by"), SubResource("Resource_1xhdg"), SubResource("Resource_0bwdq"), SubResource("Resource_bcojw")])
+lines = Array[ExtResource("1_3jl66")]([SubResource("Resource_3jl66"), SubResource("Resource_k0l5e"), SubResource("Resource_5a5rl"), SubResource("Resource_30hyx"), SubResource("Resource_end_think"), SubResource("Resource_wyrm4"), SubResource("Resource_uexjy"), SubResource("Resource_n2u2j"), SubResource("Resource_hxulm"), SubResource("Resource_end_stream"), SubResource("Resource_062e2"), SubResource("Resource_end_door"), SubResource("Resource_end_sake"), SubResource("Resource_7h71w"), SubResource("Resource_end_kekkon"), SubResource("Resource_oc4by"), SubResource("Resource_1xhdg"), SubResource("Resource_0bwdq"), SubResource("Resource_bcojw")])

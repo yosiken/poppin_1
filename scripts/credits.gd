@@ -28,6 +28,8 @@ const BAND_HEIGHT := 420.0
 const SNOW_SHADER := "res://resources/shader/snow.gdshader"
 const ROLE_COLOR := Color(1.0, 0.86, 0.35)
 const NAME_COLOR := Color(0.96, 0.97, 1.0)
+## 名前の下に並べる曲名の色。名前より少し沈めて、名前が主役に見えるようにする
+const WORKS_COLOR := Color(0.85, 0.88, 0.95)
 
 ## 曲を鳴らすプレイヤー。Game が自分のものを渡す。null なら自前で作る
 var bgm_player: AudioStreamPlayer
@@ -41,6 +43,7 @@ var _snow: ColorRect
 var _box: VBoxContainer
 var _role: Label
 var _name: Label
+var _works: Label
 var _closing: Label
 var _playing := false
 ## Enter。クレジット全体を飛ばす
@@ -99,6 +102,7 @@ func play(data: CreditsData) -> void:
 	_band.modulate.a = 0.0
 	_role.modulate.a = 0.0
 	_name.modulate.a = 0.0
+	_works.modulate.a = 0.0
 	_closing.modulate.a = 0.0
 	_closing.visible = false
 	_box.visible = true
@@ -147,6 +151,9 @@ func _show_entry(entry: CreditEntry) -> void:
 		_role.visible = entry.role != ""
 		_name.text = entry.person
 		_name.visible = true
+	var works := entry.works.strip_edges() if entry.person != "" else ""
+	_works.text = works
+	_works.visible = works != ""
 	_advance = false
 
 	await _fade_pair(1.0, _data.fade)
@@ -157,6 +164,7 @@ func _show_entry(entry: CreditEntry) -> void:
 func _show_closing(text: String, hold: float) -> void:
 	_role.visible = false
 	_name.visible = false
+	_works.visible = false
 	_closing.text = text
 	_closing.visible = true
 	_advance = false
@@ -167,15 +175,17 @@ func _show_closing(text: String, hold: float) -> void:
 
 
 func _fade_pair(to: float, sec: float) -> void:
-	# 役割と名前は一緒に出入りさせる。別々だとちらついて読みにくい
+	# 役割と名前（と曲名）は一緒に出入りさせる。別々だとちらついて読みにくい
 	if sec <= 0.0 or _skip:
 		_role.modulate.a = to
 		_name.modulate.a = to
+		_works.modulate.a = to
 		return
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(_role, "modulate:a", to, sec)
 	tw.tween_property(_name, "modulate:a", to, sec)
+	tw.tween_property(_works, "modulate:a", to, sec)
 	await tw.finished
 
 
@@ -344,6 +354,9 @@ func _build() -> void:
 
 	_role = _add_label(28, ROLE_COLOR)
 	_name = _add_label(64, NAME_COLOR)
+	_works = _add_label(30, WORKS_COLOR)
+	_works.add_theme_constant_override("line_spacing", 4)
+	_works.visible = false
 	_closing = _add_label(48, ROLE_COLOR)
 	_closing.visible = false
 
