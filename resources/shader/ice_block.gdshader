@@ -42,6 +42,12 @@ uniform float sheen_speed = 0.35;
 uniform float sheen_width = 0.0075;
 uniform float sheen_strength : hint_range(0.0, 1.0) = 0.18;
 
+// 発光。割れ目と縁を 1.0 を超える明るさにして、画面のグレア
+// （Main の WorldEnvironment）を拾わせる。グレアは 1.0 を超えた所にだけ掛かる。
+// このシェーダーは本編(Stage09)でも使っているので、既定は光らせない(0.0)。
+// 練習場だけ tools/gen_tutorial_stage.py が値を入れる
+uniform float emission : hint_range(0.0, 4.0) = 0.0;
+
 
 /// 一番近い辺までの距離 (px)。内側が正
 float edge_distance(vec2 p) {
@@ -125,6 +131,9 @@ void fragment() {
 	// 縁そのもの
 	float line = 1.0 - smoothstep(line_width, line_width + 1.5, d);
 	col = mix(col, mix(COLOR.rgb, vec3(1.0), line_white), line);
+
+	// 割れ目と縁ほど強く光らせる（1.0 を超えた分がグレアになる）
+	col *= 1.0 + emission * max(line, crack * crack_light);
 
 	COLOR = vec4(col, COLOR.a);
 }

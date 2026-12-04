@@ -47,6 +47,14 @@ uniform float grid_size = 120.0;
 uniform float grid_width = 2.0;
 uniform float grid_strength : hint_range(0.0, 1.0) = 0.13;
 
+// ── 発光
+/// 縁を 1.0 を超える明るさにして、画面のグレア（Main の WorldEnvironment）を拾わせる。
+/// グレアは 1.0 を超えた所にだけ掛かるので、面や背景はボケない。0 で光らない
+uniform float emission : hint_range(0.0, 4.0) = 1.2;
+/// 内へ流れる光もどれだけ光らせるか（縁に対する割合）。
+/// 1.0 にすると板の中まで白く飛ぶので、縁より控えめにする
+uniform float emission_glow : hint_range(0.0, 1.0) = 0.35;
+
 
 /// 一番近い辺までの距離 (px)。内側が正
 float edge_distance(vec2 p) {
@@ -88,6 +96,9 @@ void fragment() {
 	// 縁そのもの。白に寄せてはっきり光らせる
 	float line = 1.0 - smoothstep(line_width, line_width + 1.5, d);
 	col = mix(col, mix(COLOR.rgb, vec3(1.0), line_white), line);
+
+	// 縁と、内へ流れる光ほど強く光らせる（1.0 を超えた分がグレアになる）
+	col *= 1.0 + emission * max(line, glow * glow * emission_glow);
 
 	COLOR = vec4(col, COLOR.a);
 }
