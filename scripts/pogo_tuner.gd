@@ -31,6 +31,11 @@ var _name_edit: LineEdit
 
 
 func _ready() -> void:
+	# 配布版（リリースのテンプレートで書き出したもの）では作らない。
+	# F1 で開いてジャンプの数値を変えられてしまうため
+	if not OS.is_debug_build():
+		queue_free()
+		return
 	layer = 128
 	if target == null:
 		target = get_tree().get_first_node_in_group(&"player") as PogoPlayer

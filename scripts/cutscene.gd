@@ -291,7 +291,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# _playing の判定より先に見る
 	var f9 := event as InputEventKey
 	if f9 and f9.pressed and not f9.echo and f9.keycode == KEY_F9:
-		if _playing or _previewing:
+		# 配布版（リリースのテンプレート）では効かせない。製品の見た目ではないため
+		if (_playing or _previewing) and OS.is_debug_build():
 			show_notes = not show_notes
 			_show_note(_current)
 			get_viewport().set_input_as_handled()
