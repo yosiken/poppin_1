@@ -21,6 +21,7 @@
 [ext_resource type="Resource" uid="uid://dk41p153nqn0x" path="res://resources/terrain_look_default.tres" id="look_default"]
 [ext_resource type="Resource" uid="uid://bya0mlswjya42" path="res://resources/ground_pattern_grass.tres" id="pattern_grass"]
 [ext_resource type="Texture2D" uid="uid://d37rfdc7sjkry" path="res://resources/texture/foods.png" id="tex_goal"]
+[ext_resource type="Script" uid="uid://qjrpfqr5rc1b" path="res://scripts/recovery_point.gd" id="rp_easy"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_istkk"]
 shader = ExtResource("5_vhwcs")
@@ -46,7 +47,7 @@ shader_parameter/emission = 1.4
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_thbjj"]
 size = Vector2(123.02737, 123.02737)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_fbjpv"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pemsk"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -58,7 +59,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 289.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5718n"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x3j0l"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -70,7 +71,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 145.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_btx2q"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2q53l"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -82,7 +83,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 151.53848
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_pp5sv"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fbjpv"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -94,7 +95,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = -8.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0eth2"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5718n"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -106,7 +107,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = -6.944458
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gcrtu"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_btx2q"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -118,7 +119,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = -8.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_r7jjm"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pp5sv"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -130,7 +131,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 22.115417
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_va4qf"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0eth2"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -142,7 +143,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = -7.2916565
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kk7ey"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gcrtu"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -154,7 +155,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = -7.291687
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_isuue"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r7jjm"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -166,7 +167,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 30.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dybbk"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_va4qf"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -178,7 +179,7 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 249.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_i8yam"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kk7ey"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -190,7 +191,19 @@ shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 30.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_q35i7"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_isuue"]
+shader = ExtResource("9_j4xh5")
+shader_parameter/pattern_size = Vector2(1024, 1024)
+shader_parameter/parallax_offset = Vector2(0, 0)
+shader_parameter/mirror_tiling = false
+shader_parameter/use_pattern_texture = true
+shader_parameter/pattern_texture = ExtResource("10_he8ui")
+shader_parameter/shadow_height = 24.0
+shader_parameter/shadow_strength = 0.35
+shader_parameter/shadow_color = Color(0, 0, 0, 1)
+shader_parameter/bottom_y = 132.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dybbk"]
 shader = ExtResource("9_j4xh5")
 shader_parameter/pattern_size = Vector2(1024, 1024)
 shader_parameter/parallax_offset = Vector2(0, 0)
@@ -201,6 +214,30 @@ shader_parameter/shadow_height = 24.0
 shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
 shader_parameter/bottom_y = 30.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i8yam"]
+shader = ExtResource("9_j4xh5")
+shader_parameter/pattern_size = Vector2(1024, 1024)
+shader_parameter/parallax_offset = Vector2(0, 0)
+shader_parameter/mirror_tiling = false
+shader_parameter/use_pattern_texture = true
+shader_parameter/pattern_texture = ExtResource("10_he8ui")
+shader_parameter/shadow_height = 24.0
+shader_parameter/shadow_strength = 0.35
+shader_parameter/shadow_color = Color(0, 0, 0, 1)
+shader_parameter/bottom_y = 103.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q35i7"]
+shader = ExtResource("9_j4xh5")
+shader_parameter/pattern_size = Vector2(1024, 1024)
+shader_parameter/parallax_offset = Vector2(0, 0)
+shader_parameter/mirror_tiling = false
+shader_parameter/use_pattern_texture = true
+shader_parameter/pattern_texture = ExtResource("10_he8ui")
+shader_parameter/shadow_height = 24.0
+shader_parameter/shadow_strength = 0.35
+shader_parameter/shadow_color = Color(0, 0, 0, 1)
+shader_parameter/bottom_y = 31.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h0utq"]
 shader = ExtResource("9_j4xh5")
@@ -260,61 +297,25 @@ shader_parameter/pattern_texture = ExtResource("10_he8ui")
 shader_parameter/shadow_height = 24.0
 shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
-shader_parameter/bottom_y = 30.0
+shader_parameter/bottom_y = 91.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_baj0c"]
-shader = ExtResource("9_j4xh5")
-shader_parameter/pattern_size = Vector2(1024, 1024)
-shader_parameter/parallax_offset = Vector2(0, 0)
+shader = ExtResource("7_tjrwd")
 shader_parameter/mirror_tiling = false
-shader_parameter/use_pattern_texture = true
-shader_parameter/pattern_texture = ExtResource("10_he8ui")
 shader_parameter/shadow_height = 24.0
 shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
-shader_parameter/bottom_y = 30.0
+shader_parameter/bottom_y = 1138.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cfn17"]
-shader = ExtResource("9_j4xh5")
-shader_parameter/pattern_size = Vector2(1024, 1024)
-shader_parameter/parallax_offset = Vector2(0, 0)
+shader = ExtResource("7_tjrwd")
 shader_parameter/mirror_tiling = false
-shader_parameter/use_pattern_texture = true
-shader_parameter/pattern_texture = ExtResource("10_he8ui")
 shader_parameter/shadow_height = 24.0
 shader_parameter/shadow_strength = 0.35
 shader_parameter/shadow_color = Color(0, 0, 0, 1)
-shader_parameter/bottom_y = 30.0
+shader_parameter/bottom_y = 1088.5334
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2mgla"]
-shader = ExtResource("9_j4xh5")
-shader_parameter/pattern_size = Vector2(1024, 1024)
-shader_parameter/parallax_offset = Vector2(0, 0)
-shader_parameter/mirror_tiling = false
-shader_parameter/use_pattern_texture = true
-shader_parameter/pattern_texture = ExtResource("10_he8ui")
-shader_parameter/shadow_height = 24.0
-shader_parameter/shadow_strength = 0.35
-shader_parameter/shadow_color = Color(0, 0, 0, 1)
-shader_parameter/bottom_y = 30.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6qqfb"]
-shader = ExtResource("7_tjrwd")
-shader_parameter/mirror_tiling = false
-shader_parameter/shadow_height = 24.0
-shader_parameter/shadow_strength = 0.35
-shader_parameter/shadow_color = Color(0, 0, 0, 1)
-shader_parameter/bottom_y = 1143.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_y71k6"]
-shader = ExtResource("7_tjrwd")
-shader_parameter/mirror_tiling = false
-shader_parameter/shadow_height = 24.0
-shader_parameter/shadow_strength = 0.35
-shader_parameter/shadow_color = Color(0, 0, 0, 1)
-shader_parameter/bottom_y = 1081.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3cvxv"]
 shader = ExtResource("17_pemsk")
 shader_parameter/panel_color = Color(0.8840846, 0.71095866, 0.15626445, 1)
 shader_parameter/off_color = Color(0.16, 0.1, 0.04, 1)
@@ -512,6 +513,10 @@ shape = SubResource("RectangleShape2D_thbjj")
 [node name="Point1" type="Marker2D" parent="RecoveryPoints" unique_id=321342858]
 position = Vector2(258, 1116)
 
+[node name="EasyPoint1" type="Marker2D" parent="RecoveryPoints" unique_id=1376767996]
+position = Vector2(795, 1097)
+script = ExtResource("rp_easy")
+
 [node name="Point2" type="Marker2D" parent="RecoveryPoints" unique_id=416233304]
 position = Vector2(1600, 1142)
 
@@ -523,7 +528,7 @@ position = Vector2(1662, 159)
 [node name="Gfx_Block00" type="Polygon2D" parent="Graphics" unique_id=2080433436]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_fbjpv")
+material = SubResource("ShaderMaterial_pemsk")
 position = Vector2(58, 1250)
 scale = Vector2(0.67999876, 1)
 texture = ExtResource("7_ts1s5")
@@ -538,11 +543,11 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block01" type="Polygon2D" parent="Graphics" unique_id=2108696696]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_5718n")
+material = SubResource("ShaderMaterial_x3j0l")
 position = Vector2(1548, 1251)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
-polygon = PackedVector2Array(-200, -30, 200, -30, 166, 145, -200, 30)
+polygon = PackedVector2Array(-193, -27, -178.95105, -30, 200, -30, 166, 145, -200, 30, -200, -12.178864)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block01")
@@ -552,7 +557,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block02" type="Polygon2D" parent="Graphics" unique_id=2109645081]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_btx2q")
+material = SubResource("ShaderMaterial_2q53l")
 position = Vector2(1654, 618)
 scale = Vector2(0.27999267, 2.5999994)
 texture = ExtResource("7_ts1s5")
@@ -567,7 +572,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block03" type="Polygon2D" parent="Graphics" unique_id=627082843]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_pp5sv")
+material = SubResource("ShaderMaterial_fbjpv")
 position = Vector2(1986.9999, 1242)
 scale = Vector2(0.24000245, 2.1599975)
 texture = ExtResource("7_ts1s5")
@@ -582,7 +587,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block19" type="Polygon2D" parent="Graphics" unique_id=1650012753]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_0eth2")
+material = SubResource("ShaderMaterial_5718n")
 position = Vector2(2000.2808, 929)
 scale = Vector2(0.24000245, 2.1599975)
 texture = ExtResource("7_ts1s5")
@@ -597,7 +602,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block20" type="Polygon2D" parent="Graphics" unique_id=485016841]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_gcrtu")
+material = SubResource("ShaderMaterial_btx2q")
 position = Vector2(1998, 615)
 scale = Vector2(0.24000245, 2.1599975)
 texture = ExtResource("7_ts1s5")
@@ -612,7 +617,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block18" type="Polygon2D" parent="Graphics" unique_id=1779142548]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_r7jjm")
+material = SubResource("ShaderMaterial_pp5sv")
 position = Vector2(1769.2808, 1016)
 scale = Vector2(0.24000245, 1.0399975)
 texture = ExtResource("7_ts1s5")
@@ -627,7 +632,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block21" type="Polygon2D" parent="Graphics" unique_id=684478822]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_va4qf")
+material = SubResource("ShaderMaterial_0eth2")
 position = Vector2(1783, 751)
 scale = Vector2(0.24000245, 1.9199975)
 texture = ExtResource("7_ts1s5")
@@ -642,7 +647,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block22" type="Polygon2D" parent="Graphics" unique_id=383647154]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_kk7ey")
+material = SubResource("ShaderMaterial_gcrtu")
 position = Vector2(1769.2808, 429)
 scale = Vector2(0.24000245, 1.9199975)
 texture = ExtResource("7_ts1s5")
@@ -657,7 +662,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block11" type="Polygon2D" parent="Graphics" unique_id=843676469]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_isuue")
+material = SubResource("ShaderMaterial_r7jjm")
 position = Vector2(511, 61)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
@@ -671,7 +676,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block10" type="Polygon2D" parent="Graphics" unique_id=1266552152]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_dybbk")
+material = SubResource("ShaderMaterial_va4qf")
 position = Vector2(1870, 1249)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
@@ -685,7 +690,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block04" type="Polygon2D" parent="Graphics" unique_id=1613456534]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_i8yam")
+material = SubResource("ShaderMaterial_kk7ey")
 position = Vector2(1082, -78)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
@@ -699,12 +704,12 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block12" type="Polygon2D" parent="Graphics" unique_id=130165482]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_q35i7")
+material = SubResource("ShaderMaterial_isuue")
 position = Vector2(1794.5, -235)
 scale = Vector2(1.1775, 1)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
-polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
+polygon = PackedVector2Array(-190.6582, -24, -166.58984, -30, 200, -30, 215.28662, 132, 166.87903, 99, 153.2909, 28, -9.0928955, 30, -8.917236, 84, -59.023315, 89, -200, 30, -199.99988, -2.9741516)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block12")
@@ -714,7 +719,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block13" type="Polygon2D" parent="Graphics" unique_id=1034448954]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_h0utq")
+material = SubResource("ShaderMaterial_dybbk")
 position = Vector2(12, 303)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
@@ -728,12 +733,12 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block08" type="Polygon2D" parent="Graphics" unique_id=1384608887]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_nj8mk")
+material = SubResource("ShaderMaterial_i8yam")
 position = Vector2(1104, 630)
 scale = Vector2(0.56, 1)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
-polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
+polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, 132.1427, 88, 1.7856445, 103, -144.64294, 91, -200, 30)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block08")
@@ -743,12 +748,12 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block09" type="Polygon2D" parent="Graphics" unique_id=1767606804]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_7orpv")
+material = SubResource("ShaderMaterial_q35i7")
 position = Vector2(479, 1167)
 scale = Vector2(0.2799976, 1)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
-polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
+polygon = PackedVector2Array(-196.4303, -22, -139.14966, -30, 200, -30, 200, 30, -142.4021, 30, -314.28845, 31, -303.5741, 15, -235.71631, -4)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block09")
@@ -758,7 +763,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block14" type="Polygon2D" parent="Graphics" unique_id=109113135]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_asqdt")
+material = SubResource("ShaderMaterial_h0utq")
 position = Vector2(657, 1167)
 scale = Vector2(0.2799976, 1)
 texture = ExtResource("7_ts1s5")
@@ -773,7 +778,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block15" type="Polygon2D" parent="Graphics" unique_id=1287965590]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_6mjeb")
+material = SubResource("ShaderMaterial_nj8mk")
 position = Vector2(839, 1167)
 scale = Vector2(0.2799976, 1)
 texture = ExtResource("7_ts1s5")
@@ -788,7 +793,7 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block16" type="Polygon2D" parent="Graphics" unique_id=1547188606]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_baj0c")
+material = SubResource("ShaderMaterial_7orpv")
 position = Vector2(1017, 1167)
 scale = Vector2(0.2799976, 1)
 texture = ExtResource("7_ts1s5")
@@ -803,12 +808,12 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block17" type="Polygon2D" parent="Graphics" unique_id=933574240]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_cfn17")
+material = SubResource("ShaderMaterial_asqdt")
 position = Vector2(1192, 1167)
 scale = Vector2(0.2799976, 1)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
-polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
+polygon = PackedVector2Array(-200, -30, 116.87891, -30, 167.8584, -19, 200, -3.3864746, 200, 30, -200, 30)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block17")
@@ -818,11 +823,11 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block05" type="Polygon2D" parent="Graphics" unique_id=891241292]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_2mgla")
+material = SubResource("ShaderMaterial_6mjeb")
 position = Vector2(531, 493)
 texture = ExtResource("7_ts1s5")
 texture_scale = Vector2(1.1636363, 1.1636363)
-polygon = PackedVector2Array(-200, -30, 200, -30, 200, 30, -200, 30)
+polygon = PackedVector2Array(-200, -30, 200, -30, 188, 33, 139, 77, -1, 91, -141, 65, -183, 29)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block05")
@@ -832,27 +837,29 @@ ground_pattern = ExtResource("pattern_grass")
 [node name="Gfx_Block06" type="Polygon2D" parent="Graphics" unique_id=440386270]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_6qqfb")
+material = SubResource("ShaderMaterial_baj0c")
 position = Vector2(-380, 400)
+color = Color(0.63648045, 0.63648045, 0.63648045, 1)
 texture = ExtResource("9_goxyr")
-texture_scale = Vector2(2.3272727, 2.3272727)
-polygon = PackedVector2Array(-415, -958, 30, -950, 41, 1143, -398, 1136)
+polygon = PackedVector2Array(-415, -958, 177, -959, 131, -811, 69, -723, 81, -208, 37, 151, 65, 445, 58, 600, 52, 661, 32.904602, 734.6815, 56, 754, 70, 789, 50, 818, 26.70813, 821.0989, 28, 1138, -398, 1136)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block06")
+outline_color = Color(0.29059157, 0.21498632, 0.13919047, 0.9019608)
 
 [node name="Gfx_Block07" type="Polygon2D" parent="Graphics" unique_id=785644862]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_y71k6")
+material = SubResource("ShaderMaterial_cfn17")
 position = Vector2(2057, 350.0354)
 scale = Vector2(1, 1.0619469)
+color = Color(0.63375676, 0.6337568, 0.63375676, 1)
 texture = ExtResource("9_goxyr")
-texture_scale = Vector2(2.3272727, 2.3272727)
-polygon = PackedVector2Array(-30, -950, 300, -953, 381, 1069, -37, 1081)
+polygon = PackedVector2Array(-30, -950, 300, -953, 385, 1088.5334, 24, 1082.8834, 18.328491, 852.72363, -36, 821.10004, -35.579834, 697.07886, -25, 659.13336, -19, 586.625, -35.04602, 539.5102, -34.599365, 407.6662, -21, 352.15002, -24, 263.63336, -34.0166, 235.65083, -33.59973, 112.61563, -33.061646, -46.21057, -52, -226.03336, -47.01538, -390.06628, -60, -452.97504)
 script = ExtResource("8_tjrwd")
 tile_size = Vector2(220, 0)
 copy_from = NodePath("../../Terrain/Block07")
+outline_color = Color(0.2527659, 0.20159939, 0.11425599, 0.9019608)
 
 [node name="BackGraphics" type="Node2D" parent="." unique_id=219434688]
 z_index = -200
@@ -861,7 +868,7 @@ position = Vector2(2884, 764)
 [node name="arrow" type="Polygon2D" parent="BackGraphics" unique_id=878272785]
 texture_filter = 1
 texture_repeat = 2
-material = SubResource("ShaderMaterial_3cvxv")
+material = SubResource("ShaderMaterial_2mgla")
 position = Vector2(-2096.9998, -457)
 rotation = -1.5707964
 scale = Vector2(0.4939888, 0.28496605)
