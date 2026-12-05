@@ -149,26 +149,32 @@ speaking = 1
 [sub_resource type="Resource" id="Resource_dk08"]
 script = ExtResource("1_l2nqf")
 speaker = "カニエナガ"
-text = "跳ね返ってるだけじゃ届かない所がある。高い所から落ちた勢いを、ためて跳ぶんだ"
+text = "跳ね返ってるだけじゃ届かない所がある。高い所からジャンプしろ"
 speaking = 1
 
 [sub_resource type="Resource" id="Resource_dk09"]
 script = ExtResource("1_l2nqf")
-speaker = "OB"
-text = "落ちて、ためて、跳ぶ"
-speaking = 2
+speaker = "カニエナガ"
+text = "……あとは分かるな？"
+speaking = 1
 
 [sub_resource type="Resource" id="Resource_dk10"]
 script = ExtResource("1_l2nqf")
+speaker = "OB"
+text = "わかる"
+speaking = 2
+
+[sub_resource type="Resource" id="Resource_dk11"]
+script = ExtResource("1_l2nqf")
 speaker = "カニエナガ"
-text = "そう。――竜騎士みたいに、高く飛べ！"
+text = "ほんまやろな。――竜騎士みたいに、高く飛べ！"
 speaking = 1
 fade = 5
 fade_sec = 0.45
 shake = 16.0
 shake_time = 0.5
 
-[sub_resource type="Resource" id="Resource_dk11"]
+[sub_resource type="Resource" id="Resource_dk12"]
 script = ExtResource("1_l2nqf")
 speaker = "OB"
 text = "ジャンプ！"
@@ -177,4 +183,4 @@ bgm_fade = 3.0
 
 [resource]
 script = ExtResource("4_pnpx8")
-lines = Array[ExtResource("1_l2nqf")]([SubResource("Resource_l2nqf"), SubResource("Resource_3yb3t"), SubResource("Resource_yrt2d"), SubResource("Resource_pnpx8"), SubResource("Resource_adj01"), SubResource("Resource_4h2om"), SubResource("Resource_r1v8d"), SubResource("Resource_1yon7"), SubResource("Resource_w672w"), SubResource("Resource_7t5hw"), SubResource("Resource_vs2ep"), SubResource("Resource_nwwcg"), SubResource("Resource_dk01"), SubResource("Resource_dk02"), SubResource("Resource_dk03"), SubResource("Resource_dk04"), SubResource("Resource_dk05"), SubResource("Resource_dk06"), SubResource("Resource_dk07"), SubResource("Resource_dk08"), SubResource("Resource_dk09"), SubResource("Resource_dk10"), SubResource("Resource_dk11"), SubResource("Resource_mscv3")])
+lines = Array[ExtResource("1_l2nqf")]([SubResource("Resource_l2nqf"), SubResource("Resource_3yb3t"), SubResource("Resource_yrt2d"), SubResource("Resource_pnpx8"), SubResource("Resource_adj01"), SubResource("Resource_4h2om"), SubResource("Resource_r1v8d"), SubResource("Resource_1yon7"), SubResource("Resource_w672w"), SubResource("Resource_7t5hw"), SubResource("Resource_vs2ep"), SubResource("Resource_nwwcg"), SubResource("Resource_dk01"), SubResource("Resource_dk02"), SubResource("Resource_dk03"), SubResource("Resource_dk04"), SubResource("Resource_dk05"), SubResource("Resource_dk06"), SubResource("Resource_dk07"), SubResource("Resource_dk08"), SubResource("Resource_dk09"), SubResource("Resource_dk10"), SubResource("Resource_dk11"), SubResource("Resource_dk12"), SubResource("Resource_mscv3")])
