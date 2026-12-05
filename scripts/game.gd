@@ -189,6 +189,8 @@ var _clear_overlay: CanvasLayer
 var _pause_overlay: CanvasLayer
 ## ポーズメニューの一行メッセージ。セーブした結果を出す
 var _pause_note: Label
+## ポーズ画面の、G（ギブアップ）の案内
+var _giveup_hint: Label
 var _select: PanelContainer
 ## スタッフクレジットの画面。初めて出すときに作る
 var _credits_ui: Credits
@@ -244,6 +246,8 @@ var _stage_easiest: int = Settings.Difficulty.NORMAL
 ## 通しで遊んだ中の一番やさしい難易度。合計のランキングに添える。
 ## 続きから遊ぶときはセーブから戻す
 var _run_easiest: int = Settings.Difficulty.HARD
+## このステージで G（ギブアップ）を使った回数。ステージを読み込むたびに 0 に戻す
+var _giveup_used := 0
 ## スコア用の記録
 var _fall_count := 0
 var _total_falls := 0
@@ -476,6 +480,39 @@ func _respawn_position() -> Vector2:
 	return _stage.get_spawn_position()
 
 
+## G（ギブアップ）で次の復帰地点へ飛ぶ。EASY のときだけ使える。
+## 配布版（リリースのテンプレート）ではステージごとに GIVEUP_LIMIT 回まで。
+## エディタやデバッグ付きの書き出しでは回数を数えない（試しやすくするため）
+const GIVEUP_KEY := KEY_G
+const GIVEUP_LIMIT := 1
+
+
+## 使えれば飛んで true。使えないとき（EASY でない、回数切れ、先の点が無いなど）は false
+func _try_giveup() -> bool:
+	if _stage == null or player == null or _in_tutorial or _playing_all:
+		return false
+	if _advancing or _respawning or _pause_overlay != null:
+		return false
+	if cutscene and cutscene.visible:
+		return false
+	if _current_difficulty() != Settings.Difficulty.EASY:
+		return false
+	if OS.is_debug_build() == false and _giveup_used >= GIVEUP_LIMIT:
+		print("[Game] ギブアップはこのステージでもう使った")
+		return false
+	var next := _checkpoint + 1
+	if next >= _points.size():
+		print("[Game] ギブアップ: この先に復帰地点が無い")
+		return false
+	_giveup_used += 1
+	_checkpoint = next
+	print("[Game] ギブアップ: 復帰地点 %d/%d へ（このステージ %d 回目）"
+		% [next + 1, _points.size(), _giveup_used])
+	Voice.say(&"giveup")
+	_respawn(false, true)
+	return true
+
+
 ## このステージの難易度を変える（ポーズ画面から）。次のステージでは Settings に戻る
 func _set_stage_difficulty(value: int) -> void:
 	_stage_difficulty = clampi(value, Settings.Difficulty.EASY, Settings.Difficulty.HARD)
@@ -528,6 +565,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			load_stage(_index)
 		return
+	if event is InputEventKey and event.pressed and not event.echo 			and (event as InputEventKey).keycode == GIVEUP_KEY:
+		if _try_giveup():
+			get_viewport().set_input_as_handled()
+			return
 	if not debug_shortcuts:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -721,6 +762,7 @@ func _swap_stage(scene: PackedScene, index: int, manual: bool) -> void:
 		_stage_difficulty = Settings.difficulty
 		_difficulty_stage_index = index
 	_stage_easiest = _stage_difficulty
+	_giveup_used = 0
 	_reset_replay()
 	_points = _stage.get_recovery_points()
 	_apply_camera_bounds()
@@ -1082,11 +1124,12 @@ func _on_hazard_touched(body: Node2D, hazard: Hazard) -> void:
 
 
 ## 落下からの復帰。暗転させてから戻す。この間だけツリーを止める
-func _respawn(burn := false) -> void:
+## giveup は G で先の復帰地点へ飛ぶとき。落ちた音と、戻ったあとの声を鳴らさない
+func _respawn(burn := false, giveup := false) -> void:
 	_respawning = true
 	if burn and sfx_burn:
 		sfx_burn.play()
-	elif sfx_fall:
+	elif sfx_fall and not giveup:
 		sfx_fall.play()
 
 	var layer := CanvasLayer.new()
@@ -1126,7 +1169,8 @@ func _respawn(burn := false) -> void:
 	layer.queue_free()
 	_respawning = false
 	# 叫びがまだ鳴っていれば、鳴り終わってから続ける（VoiceSet の wait_turn）
-	Voice.say(&"respawn")
+	if not giveup:
+		Voice.say(&"respawn")
 
 
 # ═══════════════════════════════ スコア用の記録
@@ -1946,9 +1990,29 @@ func _add_difficulty_row(parent: Node) -> void:
 		b.add_theme_color_override("font_hover_pressed_color", Color(1.0, 0.9, 0.45))
 		b.pressed.connect(func() -> void:
 			_set_stage_difficulty(i)
+			_update_giveup_hint()
 			_set_pause_note("このステージは %s で遊びます（次のステージで OPTIONS の設定に戻ります）"
 				% Settings.DIFFICULTY_NAMES[i]))
 		row.add_child(b)
+
+	_giveup_hint = Label.new()
+	_giveup_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_giveup_hint.add_theme_font_size_override("font_size", 18)
+	_giveup_hint.add_theme_color_override("font_color", Color(0.55, 0.95, 0.6))
+	parent.add_child(_giveup_hint)
+	_update_giveup_hint()
+
+
+## ポーズ画面の、G（ギブアップ）の案内。EASY のときだけ出す
+func _update_giveup_hint() -> void:
+	if _giveup_hint == null or not is_instance_valid(_giveup_hint):
+		return
+	_giveup_hint.visible = _stage_difficulty == Settings.Difficulty.EASY
+	if OS.is_debug_build():
+		_giveup_hint.text = "[G] 次の復帰地点へ飛ぶ（デバッグ中は何度でも）"
+	else:
+		var left := maxi(GIVEUP_LIMIT - _giveup_used, 0)
+		_giveup_hint.text = "[G] 次の復帰地点へ飛ぶ（このステージであと %d 回）" % left
 
 
 func _add_pause_button(parent: Node, text: String, callback: Callable) -> Button:
@@ -1992,6 +2056,7 @@ func _close_pause_menu() -> void:
 	_pause_overlay.queue_free()
 	_pause_overlay = null
 	_pause_note = null
+	_giveup_hint = null
 	get_tree().paused = false
 
 

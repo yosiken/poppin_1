@@ -32,6 +32,8 @@ extends Resource
 @export var slip: VoiceSet
 ## ほぼ垂直の壁に勢いよくぶつかったとき
 @export var bump: VoiceSet
+## EASY で G を押して、次の復帰地点へ飛ぶとき（ギブアップ）
+@export var giveup: VoiceSet
 
 @export_group("進行")
 ## ステージが始まったとき（見出しが出るとき）

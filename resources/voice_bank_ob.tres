@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VoiceBank" load_steps=65 format=3]
+[gd_resource type="Resource" script_class="VoiceBank" load_steps=66 format=3]
 
 [ext_resource type="Script" path="res://scripts/voice_bank.gd" id="bank_script"]
 [ext_resource type="Script" path="res://scripts/voice_set.gd" id="set_script"]
@@ -106,6 +106,16 @@ priority = 1
 wait_turn = true
 normal_chance = 0.0
 
+[sub_resource type="Resource" id="set_giveup"]
+script = ExtResource("set_script")
+streams = Array[AudioStream]([ExtResource("v08"), ExtResource("v14"), ExtResource("v29")])
+chance = 1.0
+cooldown = 0.0
+priority = 4
+wait_turn = false
+normal_chance = 1.0
+normal_cooldown = 0.0
+
 [sub_resource type="Resource" id="set_slip"]
 script = ExtResource("set_script")
 streams = Array[AudioStream]([ExtResource("v14"), ExtResource("v15"), ExtResource("v16"), ExtResource("v29")])
@@ -193,6 +203,7 @@ hazard = SubResource("set_hazard")
 respawn = SubResource("set_respawn")
 slip = SubResource("set_slip")
 bump = SubResource("set_bump")
+giveup = SubResource("set_giveup")
 stage_start = SubResource("set_stage_start")
 checkpoint = SubResource("set_checkpoint")
 goal = SubResource("set_goal")
