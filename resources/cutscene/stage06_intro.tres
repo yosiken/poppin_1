@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="CutsceneData" format=3 uid="uid://dhgg5ito0qmbd"]
 
-[ext_resource type="Script" uid="uid://bqyr8gw275yuu" path="res://scripts/cutscene_line.gd" id="1_l2nqf"]
-[ext_resource type="Texture2D" uid="uid://d1plbi1v65put" path="res://resources/texture/kanie_a.png" id="2_3yb3t"]
-[ext_resource type="AudioStream" uid="uid://bnj02htuljvh1" path="res://resources/sound/bgm/event01.ogg" id="3_r1v8d"]
-[ext_resource type="Texture2D" uid="uid://bapvuydl2abwd" path="res://resources/texture/OB_a.png" id="3_yrt2d"]
-[ext_resource type="Script" uid="uid://chyw4up7w6ec2" path="res://scripts/cutscene_data.gd" id="4_pnpx8"]
-[ext_resource type="Texture2D" uid="uid://dkihoxv1hbj4i" path="res://resources/texture/BG/event/BG-18.png" id="5_4h2om"]
-[ext_resource type="Texture2D" uid="uid://ccuhx8mmh0sis" path="res://resources/texture/event/popup/POP-16.png" id="6_4h2om"]
-[ext_resource type="Texture2D" uid="uid://dxpb3h7f4b1gk" path="res://resources/texture/BG/event/BG-black.png" id="7_4h2om"]
-[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="9_1yon7"]
-[ext_resource type="AudioStream" uid="uid://hrbdaifijm3" path="res://resources/sound/voice/22_ふーふーふーふーふー.ogg" id="voice_22"]
+[ext_resource type="Script" path="res://scripts/cutscene_line.gd" id="1_l2nqf"]
+[ext_resource type="Texture2D" path="res://resources/texture/kanie_a.png" id="2_3yb3t"]
+[ext_resource type="AudioStream" path="res://resources/sound/bgm/event01.ogg" id="3_r1v8d"]
+[ext_resource type="Texture2D" path="res://resources/texture/OB_a.png" id="3_yrt2d"]
+[ext_resource type="Script" path="res://scripts/cutscene_data.gd" id="4_pnpx8"]
+[ext_resource type="Texture2D" path="res://resources/texture/BG/event/BG-18.png" id="5_4h2om"]
+[ext_resource type="Texture2D" path="res://resources/texture/event/popup/POP-16.png" id="6_4h2om"]
+[ext_resource type="Texture2D" path="res://resources/texture/BG/event/BG-black.png" id="7_4h2om"]
+[ext_resource type="Script" path="res://scripts/portrait_prop.gd" id="9_1yon7"]
+[ext_resource type="Texture2D" path="res://resources/texture/BG/event/BG-34.png" id="9_w672w"]
+[ext_resource type="AudioStream" path="res://resources/sound/voice/22_ふーふーふーふーふー.ogg" id="voice_22"]
 
 [sub_resource type="Resource" id="Resource_l2nqf"]
 script = ExtResource("1_l2nqf")
@@ -97,30 +98,19 @@ text = "行ったら思い出すよ"
 speaking = 1
 fade_sec = 3.0
 
-[sub_resource type="Resource" id="Resource_mscv3"]
-script = ExtResource("1_l2nqf")
-fade = 1
-fade_sec = 3.0
-bgm_stop = true
-inserted = true
-
 [sub_resource type="Resource" id="Resource_dk01"]
 script = ExtResource("1_l2nqf")
 speaker = "カニエナガ"
 text = "……あ、そうだ。ところでOB、竜騎士って好き？"
 speaking = 1
+background = ExtResource("9_w672w")
+bg_pattern = 0
 
 [sub_resource type="Resource" id="Resource_dk02"]
 script = ExtResource("1_l2nqf")
 speaker = "OB"
 text = "好き。槍持って画面の外まで飛んでって、しばらく帰ってこない人"
 speaking = 2
-
-[sub_resource type="Resource" id="Resource_dk03"]
-script = ExtResource("1_l2nqf")
-speaker = "カニエナガ"
-text = "ジャンプ自体はもっと前からあるんだけどね。あの絵を決めたのはカインだよね"
-speaking = 1
 
 [sub_resource type="Resource" id="Resource_dk04"]
 script = ExtResource("1_l2nqf")
@@ -181,6 +171,13 @@ text = "ジャンプ！"
 speaking = 2
 bgm_fade = 3.0
 
+[sub_resource type="Resource" id="Resource_mscv3"]
+script = ExtResource("1_l2nqf")
+fade = 1
+fade_sec = 3.0
+bgm_stop = true
+inserted = true
+
 [resource]
 script = ExtResource("4_pnpx8")
-lines = Array[ExtResource("1_l2nqf")]([SubResource("Resource_l2nqf"), SubResource("Resource_3yb3t"), SubResource("Resource_yrt2d"), SubResource("Resource_pnpx8"), SubResource("Resource_adj01"), SubResource("Resource_4h2om"), SubResource("Resource_r1v8d"), SubResource("Resource_1yon7"), SubResource("Resource_w672w"), SubResource("Resource_7t5hw"), SubResource("Resource_vs2ep"), SubResource("Resource_nwwcg"), SubResource("Resource_dk01"), SubResource("Resource_dk02"), SubResource("Resource_dk03"), SubResource("Resource_dk04"), SubResource("Resource_dk05"), SubResource("Resource_dk06"), SubResource("Resource_dk07"), SubResource("Resource_dk08"), SubResource("Resource_dk09"), SubResource("Resource_dk10"), SubResource("Resource_dk11"), SubResource("Resource_dk12"), SubResource("Resource_mscv3")])
+lines = Array[ExtResource("1_l2nqf")]([SubResource("Resource_l2nqf"), SubResource("Resource_3yb3t"), SubResource("Resource_yrt2d"), SubResource("Resource_pnpx8"), SubResource("Resource_adj01"), SubResource("Resource_4h2om"), SubResource("Resource_r1v8d"), SubResource("Resource_1yon7"), SubResource("Resource_w672w"), SubResource("Resource_7t5hw"), SubResource("Resource_vs2ep"), SubResource("Resource_nwwcg"), SubResource("Resource_dk01"), SubResource("Resource_dk02"), SubResource("Resource_dk04"), SubResource("Resource_dk05"), SubResource("Resource_dk06"), SubResource("Resource_dk07"), SubResource("Resource_dk08"), SubResource("Resource_dk09"), SubResource("Resource_dk10"), SubResource("Resource_dk11"), SubResource("Resource_dk12"), SubResource("Resource_mscv3")])
