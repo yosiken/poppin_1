@@ -1072,16 +1072,31 @@
   "notes": [],
   "rows": [
    {
+    "speaker": "カニエナガ",
+    "text": "お、高く飛べたようやな",
+    "side": "left",
+    "show_left": true
+   },
+   {
     "speaker": "OB",
-    "text": "…………そうだ",
+    "text": "飛べた。槍は無かったけど",
     "side": "right",
     "show_right": true
    },
    {
     "speaker": "カニエナガ",
+    "text": "試練の山は越えたやろ。ほんなら聖竜騎士やな",
+    "side": "left"
+   },
+   {
+    "speaker": "OB",
+    "text": "…………そうだ",
+    "side": "right"
+   },
+   {
+    "speaker": "カニエナガ",
     "text": "思い出した？",
-    "side": "left",
-    "show_left": true
+    "side": "left"
    },
    {
     "speaker": "OB",

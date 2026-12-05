@@ -12,13 +12,32 @@
 [ext_resource type="Texture2D" uid="uid://5a5ky0vqpt34" path="res://resources/texture/event/popup/POP-23.png" id="7_1lnn4"]
 [ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="10_vfats"]
 
+[sub_resource type="Resource" id="Resource_dk01"]
+script = ExtResource("1_1bfqb")
+speaker = "カニエナガ"
+text = "お、高く飛べたようやな"
+speaking = 1
+left = ExtResource("3_1k4lx")
+background = ExtResource("2_iuxvc")
+
+[sub_resource type="Resource" id="Resource_dk02"]
+script = ExtResource("1_1bfqb")
+speaker = "OB"
+text = "飛べた。槍は無かったけど"
+speaking = 2
+right = ExtResource("2_fixnd")
+
+[sub_resource type="Resource" id="Resource_dk03"]
+script = ExtResource("1_1bfqb")
+speaker = "カニエナガ"
+text = "試練の山は越えたやろ。ほんなら聖竜騎士やな"
+speaking = 1
+
 [sub_resource type="Resource" id="Resource_1bfqb"]
 script = ExtResource("1_1bfqb")
 speaker = "OB"
 text = "…………そうだ"
 speaking = 2
-right = ExtResource("2_fixnd")
-background = ExtResource("2_iuxvc")
 fade = 5
 shake = 48.0
 shake_time = 1.0
@@ -29,7 +48,6 @@ script = ExtResource("1_1bfqb")
 speaker = "カニエナガ"
 text = "思い出した？"
 speaking = 1
-left = ExtResource("3_1k4lx")
 
 [sub_resource type="Resource" id="Resource_1k4lx"]
 script = ExtResource("1_1bfqb")
@@ -121,4 +139,4 @@ inserted = true
 
 [resource]
 script = ExtResource("4_iuxvc")
-lines = Array[ExtResource("1_1bfqb")]([SubResource("Resource_1bfqb"), SubResource("Resource_fixnd"), SubResource("Resource_1k4lx"), SubResource("Resource_iuxvc"), SubResource("Resource_a8qcy"), SubResource("Resource_1lnn4"), SubResource("Resource_lq4m1"), SubResource("Resource_aem33"), SubResource("Resource_vfats"), SubResource("Resource_ll8sr"), SubResource("Resource_1hmn5"), SubResource("Resource_nn2xj"), SubResource("Resource_p3ubx"), SubResource("Resource_8w3sa"), SubResource("Resource_j64k4")])
+lines = Array[ExtResource("1_1bfqb")]([SubResource("Resource_dk01"), SubResource("Resource_dk02"), SubResource("Resource_dk03"), SubResource("Resource_1bfqb"), SubResource("Resource_fixnd"), SubResource("Resource_1k4lx"), SubResource("Resource_iuxvc"), SubResource("Resource_a8qcy"), SubResource("Resource_1lnn4"), SubResource("Resource_lq4m1"), SubResource("Resource_aem33"), SubResource("Resource_vfats"), SubResource("Resource_ll8sr"), SubResource("Resource_1hmn5"), SubResource("Resource_nn2xj"), SubResource("Resource_p3ubx"), SubResource("Resource_8w3sa"), SubResource("Resource_j64k4")])
