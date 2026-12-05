@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Resource_e01"]
 script = ExtResource("1_entry")
 role = "スタッフ"
-hold = 2.0
+hold = 5.2
 
 [sub_resource type="Resource" id="Resource_e02"]
 script = ExtResource("1_entry")
@@ -29,7 +29,7 @@ works = "水都オーディナリィ
 砂紋を往くキャラバン
 OberDrive
 妖精のあしあと"
-hold = 4.0
+hold = 10.4
 
 [sub_resource type="Resource" id="Resource_e05"]
 script = ExtResource("1_entry")
@@ -47,3 +47,5 @@ script = ExtResource("2_data")
 entries = Array[ExtResource("1_entry")]([SubResource("Resource_e01"), SubResource("Resource_e02"), SubResource("Resource_e03"), SubResource("Resource_e04"), SubResource("Resource_e05"), SubResource("Resource_e06")])
 background = ExtResource("3_bg")
 bgm = ExtResource("4_bgm")
+hold = 6.24
+closing_hold = 7.8
