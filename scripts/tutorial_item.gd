@@ -29,7 +29,7 @@ signal touched(body: Node2D)
 ## 光らせる強さ。1.0 を超えた明るさだけが画面のグレア
 ## （Main の WorldEnvironment）にじむので、ここを上げるほど強く光る。0 で光らない。
 ## ステージのゴールより目立たせたいので、ほかの絵より強めにしてある
-@export_range(0.0, 6.0, 0.1) var emission := 2.4
+@export_range(0.0, 6.0, 0.1) var emission := 1.2
 
 ## にじみの広がり。判定半径の何倍まで光を広げるか
 @export_range(1.0, 4.0, 0.1) var halo_scale := 2.2
