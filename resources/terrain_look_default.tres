@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TerrainLook" format=3 uid="uid://dk41p153nqn0x"]
+
+[ext_resource type="Script" uid="uid://bmcs38nn6qv7" path="res://scripts/terrain_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+color = Color(0.7597951, 0.8854383, 0.8126412, 0.9019608)
+width = 6.5
+striped = true
+color2 = Color(0.2777013, 0.5274094, 0.3128759, 0.9019608)
+stripe_length = 25.0

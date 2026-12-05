@@ -1,0 +1,192 @@
+[gd_resource type="Resource" script_class="CutsceneData" format=3 uid="uid://chj2dx3pijim5"]
+
+[ext_resource type="Script" uid="uid://bqyr8gw275yuu" path="res://scripts/cutscene_line.gd" id="1_3jl66"]
+[ext_resource type="Texture2D" uid="uid://bapvuydl2abwd" path="res://resources/texture/OB_a.png" id="2_k0l5e"]
+[ext_resource type="Texture2D" uid="uid://bu2fwws6bwau0" path="res://resources/texture/BG/event/BG-white.png" id="2_oc4by"]
+[ext_resource type="Script" uid="uid://chyw4up7w6ec2" path="res://scripts/cutscene_data.gd" id="3_5a5rl"]
+[ext_resource type="AudioStream" uid="uid://codfq7r4md58q" path="res://resources/sound/bgm/event04.ogg" id="3_wyrm4"]
+[ext_resource type="Texture2D" uid="uid://drbxy3etw8peb" path="res://resources/texture/BG/event/BG-01.png" id="4_1xhdg"]
+[ext_resource type="Texture2D" uid="uid://wttubm2g5sq6" path="res://resources/texture/event/popup/POP-25.png" id="5_0bwdq"]
+[ext_resource type="Texture2D" uid="uid://crp173i7rxh13" path="res://resources/texture/OB_b.png" id="7_wyrm4"]
+[ext_resource type="Texture2D" uid="uid://c76a3ibe01otw" path="res://resources/texture/BG/event/BG-27.png" id="8_bcojw"]
+[ext_resource type="Script" uid="uid://dbk1j82m1xjfx" path="res://scripts/portrait_prop.gd" id="11_cir8g"]
+[ext_resource type="Texture2D" uid="uid://c5802rp26qaf8" path="res://resources/texture/event/popup/POP-08.png" id="12_wyrm4"]
+[ext_resource type="Texture2D" uid="uid://u740jmtm6b00" path="res://resources/texture/BG/event/BG-31.png" id="bg31_hall"]
+[ext_resource type="Texture2D" uid="uid://dipx1jgk88yos" path="res://resources/texture/BG/event/BG-32.png" id="bg32_memory"]
+[ext_resource type="Texture2D" uid="uid://dgknbyhposhgh" path="res://resources/texture/event/popup/POP-07.png" id="pop07_sake"]
+[ext_resource type="Resource" path="res://resources/portrait_prop_ob_beer.tres" id="prop_beer"]
+[ext_resource type="AudioStream" uid="uid://dme1aleryvskc" path="res://resources/sound/voice/06_ああああああああああ.ogg" id="voice_06"]
+
+[sub_resource type="Resource" id="Resource_3jl66"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "…………ん？"
+speaking = 2
+right = ExtResource("2_k0l5e")
+background = ExtResource("2_oc4by")
+bgm = ExtResource("3_wyrm4")
+note = "演出：光に包まれるOB"
+
+[sub_resource type="Resource" id="Resource_k0l5e"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "……夢だったの？"
+speaking = 2
+background = ExtResource("4_1xhdg")
+fade = 4
+fade_sec = 3.0
+note = "演出：目を覚ます
+演出：自分の部屋
+演出：ベッドの上
+演出：肩にはいつもの小さなシマエナガ"
+
+[sub_resource type="Resource" id="Resource_5a5rl"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "……そっか"
+speaking = 2
+note = "演出：肩のシマエナガは「チュン」と鳴くだけ
+演出：と鳴くだけ"
+
+[sub_resource type="Resource" id="Resource_30hyx"]
+script = ExtResource("1_3jl66")
+fade = 3
+inserted = true
+
+[sub_resource type="Resource" id="Resource_end_think"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "……ありがとね、カニエナガ"
+speaking = 2
+background = ExtResource("bg32_memory")
+fade = 4
+note = "演出：カニエナガとの思い出（BG-32）
+演出：カニエナガに思いを馳せる
+演出：OBは少し寂しそうに笑う"
+
+[sub_resource type="Resource" id="Resource_wyrm4"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "……"
+inserted = true
+
+[sub_resource type="Resource" id="Resource_uexjy"]
+script = ExtResource("1_3jl66")
+speaker = "カニエナガ幻"
+text = "……"
+inserted = true
+
+[sub_resource type="Resource" id="Resource_n2u2j"]
+script = ExtResource("1_3jl66")
+speaker = "カニエナガ幻"
+text = "酒はほどほどにな……"
+inserted = true
+
+[sub_resource type="Resource" id="Resource_hxulm"]
+script = ExtResource("1_3jl66")
+fade = 3
+inserted = true
+
+[sub_resource type="Resource" id="Resource_end_stream"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "よーし、今日も配信がんばりますか！"
+speaking = 2
+background = ExtResource("4_1xhdg")
+fade = 4
+note = "演出：明るい部屋に戻る
+演出：ベッドから立ち上がる"
+
+[sub_resource type="Resource" id="Resource_062e2"]
+script = ExtResource("1_3jl66")
+right = ExtResource("7_wyrm4")
+slide_in = false
+inserted = true
+
+[sub_resource type="Resource" id="Resource_end_door"]
+script = ExtResource("1_3jl66")
+clear_right = true
+background = ExtResource("bg31_hall")
+bg_zoom = 3.0
+bg_zoom_center = Vector2(0.495, 0.4)
+note = "演出：明るい廊下
+演出：扉に向かう（ズーム）"
+
+[sub_resource type="Resource" id="Resource_end_sake"]
+script = ExtResource("1_3jl66")
+popup = ExtResource("pop07_sake")
+popup_hold = 0.6
+note = "演出：足元に日本酒の酒瓶"
+
+[sub_resource type="Resource" id="Resource_7h71w"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "いったぁぁぁぁぁ！！"
+speaking = 2
+right = ExtResource("2_k0l5e")
+fade = 5
+shake = 48.0
+shake_time = 2.0
+popup = ExtResource("5_0bwdq")
+voice = ExtResource("voice_06")
+delay = 0.8
+note = "演出：酒瓶に小指をぶつける
+演出：ゴンッ！"
+
+[sub_resource type="Resource" id="Resource_uv3da"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "……"
+popup = ExtResource("12_wyrm4")
+inserted = true
+
+[sub_resource type="Resource" id="Resource_end_kekkon"]
+script = ExtResource("1_3jl66")
+speaker = "オビラーたち"
+text = "大丈夫？結婚する？"
+note = "演出：OBとリスナーの大昔からの合言葉"
+
+[sub_resource type="Resource" id="Resource_oc4by"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "もう二度とお酒飲まない……"
+speaking = 2
+clear_right = true
+fade = 1
+fade_sec = 3.0
+prop = ExtResource("prop_beer")
+note = "演出：画面暗転
+演出：しばらくして、"
+
+[sub_resource type="Resource" id="Resource_1xhdg"]
+script = ExtResource("1_3jl66")
+speaker = "OB"
+text = "…………いや、飲むわ"
+speaking = 2
+background = ExtResource("8_bcojw")
+fade = 5
+shake = 48.0
+shake_time = 2.0
+note = "演出：間。………"
+
+[sub_resource type="Resource" id="Resource_0bwdq"]
+script = ExtResource("1_3jl66")
+speaker = "カニエナガ＆オビラーたち"
+text = "……"
+note = "演出：THE END"
+
+[sub_resource type="Resource" id="Resource_ulb0n"]
+script = ExtResource("1_3jl66")
+speaker = "カニエナガ＆オビラーたち"
+text = "そういうとこだぞ。"
+inserted = true
+
+[sub_resource type="Resource" id="Resource_bcojw"]
+script = ExtResource("1_3jl66")
+fade = 3
+bgm_stop = true
+inserted = true
+
+[resource]
+script = ExtResource("3_5a5rl")
+lines = Array[ExtResource("1_3jl66")]([SubResource("Resource_3jl66"), SubResource("Resource_k0l5e"), SubResource("Resource_5a5rl"), SubResource("Resource_30hyx"), SubResource("Resource_end_think"), SubResource("Resource_wyrm4"), SubResource("Resource_uexjy"), SubResource("Resource_n2u2j"), SubResource("Resource_hxulm"), SubResource("Resource_end_stream"), SubResource("Resource_062e2"), SubResource("Resource_end_door"), SubResource("Resource_end_sake"), SubResource("Resource_7h71w"), SubResource("Resource_uv3da"), SubResource("Resource_end_kekkon"), SubResource("Resource_oc4by"), SubResource("Resource_1xhdg"), SubResource("Resource_0bwdq"), SubResource("Resource_ulb0n"), SubResource("Resource_bcojw")])

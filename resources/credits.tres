@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="CreditsData" format=3 uid="uid://btbsmhhhcktd3"]
+
+[ext_resource type="Script" uid="uid://bt78k4hfopogg" path="res://scripts/credit_entry.gd" id="1_entry"]
+[ext_resource type="Script" uid="uid://c65du81dwnid6" path="res://scripts/credits_data.gd" id="2_data"]
+[ext_resource type="Texture2D" uid="uid://yqvliprk4bnt" path="res://resources/texture/creditOB.png" id="3_bg"]
+[ext_resource type="AudioStream" uid="uid://8hi561fduhre" path="res://resources/sound/bgm/crystal_plum.ogg" id="4_bgm"]
+
+[sub_resource type="Resource" id="Resource_e01"]
+script = ExtResource("1_entry")
+role = "スタッフ"
+hold = 5.2
+
+[sub_resource type="Resource" id="Resource_e02"]
+script = ExtResource("1_entry")
+role = "ゲームデザイン"
+person = "yoshiken"
+
+[sub_resource type="Resource" id="Resource_e03"]
+script = ExtResource("1_entry")
+role = "OB＆カニエナガ イラスト・シナリオ監修"
+person = "きつねうどん"
+
+[sub_resource type="Resource" id="Resource_e04"]
+script = ExtResource("1_entry")
+role = "ミュージック"
+person = "岡田ケイスケ"
+works = "水都オーディナリィ
+ファンファーレ
+砂紋を往くキャラバン
+OberDrive
+妖精のあしあと"
+hold = 10.4
+
+[sub_resource type="Resource" id="Resource_e05"]
+script = ExtResource("1_entry")
+role = "ボイス"
+person = "OB"
+
+[sub_resource type="Resource" id="Resource_e06"]
+script = ExtResource("1_entry")
+role = "プレイテスト"
+person = "palook大槻
+八神トオル"
+
+[resource]
+script = ExtResource("2_data")
+entries = Array[ExtResource("1_entry")]([SubResource("Resource_e01"), SubResource("Resource_e02"), SubResource("Resource_e03"), SubResource("Resource_e04"), SubResource("Resource_e05"), SubResource("Resource_e06")])
+background = ExtResource("3_bg")
+bgm = ExtResource("4_bgm")
+hold = 6.24
+closing_hold = 7.8

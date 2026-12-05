@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GroundPattern" format=3 uid="uid://bya0mlswjya42"]
+
+[ext_resource type="Script" uid="uid://nb77e4hsgn0y" path="res://scripts/ground_pattern.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cnchxmnodr5bc" path="res://resources/texture/pattern/ground_grass_pixel.png" id="2_tex"]
+
+[resource]
+script = ExtResource("1_script")
+texture = ExtResource("2_tex")
+parallax_strength = 0.03
