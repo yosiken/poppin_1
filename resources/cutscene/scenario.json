@@ -1004,6 +1004,66 @@
     "speaker": "カニエナガ",
     "text": "行ったら思い出すよ",
     "side": "left"
+   },
+   {
+    "speaker": "カニエナガ",
+    "text": "……あ、そうだ。ところでOB、竜騎士って好き？",
+    "side": "left"
+   },
+   {
+    "speaker": "OB",
+    "text": "好き。槍持って画面の外まで飛んでって、しばらく帰ってこない人",
+    "side": "right"
+   },
+   {
+    "speaker": "カニエナガ",
+    "text": "ジャンプ自体はもっと前からあるんだけどね。あの絵を決めたのはカインだよね",
+    "side": "left"
+   },
+   {
+    "speaker": "OB",
+    "text": "カイン。試練の山で修行して、聖竜騎士になったんだよ",
+    "side": "right"
+   },
+   {
+    "speaker": "カニエナガ",
+    "text": "大好物は忘れても、そこは覚えてるんやな",
+    "side": "left"
+   },
+   {
+    "speaker": "OB",
+    "text": "そこは覚えてる",
+    "side": "right"
+   },
+   {
+    "speaker": "カニエナガ",
+    "text": "じゃあ話が早いよ。次の面は、今までの面とは一味違う",
+    "side": "left"
+   },
+   {
+    "speaker": "カニエナガ",
+    "text": "跳ね返ってるだけじゃ届かない所がある。高い所からジャンプしろ",
+    "side": "left"
+   },
+   {
+    "speaker": "カニエナガ",
+    "text": "……あとは分かるな？",
+    "side": "left"
+   },
+   {
+    "speaker": "OB",
+    "text": "わかる",
+    "side": "right"
+   },
+   {
+    "speaker": "カニエナガ",
+    "text": "ほんまやろな。――竜騎士みたいに、高く飛べ！",
+    "side": "left"
+   },
+   {
+    "speaker": "OB",
+    "text": "ジャンプ！",
+    "side": "right"
    }
   ]
  },
@@ -1012,16 +1072,31 @@
   "notes": [],
   "rows": [
    {
+    "speaker": "カニエナガ",
+    "text": "お、高く飛べたようやな",
+    "side": "left",
+    "show_left": true
+   },
+   {
     "speaker": "OB",
-    "text": "…………そうだ",
+    "text": "飛べた。槍は無かったけど",
     "side": "right",
     "show_right": true
    },
    {
     "speaker": "カニエナガ",
+    "text": "試練の山は越えたやろ。ほんなら聖竜騎士やな",
+    "side": "left"
+   },
+   {
+    "speaker": "OB",
+    "text": "…………そうだ",
+    "side": "right"
+   },
+   {
+    "speaker": "カニエナガ",
     "text": "思い出した？",
-    "side": "left",
-    "show_left": true
+    "side": "left"
    },
    {
     "speaker": "OB",

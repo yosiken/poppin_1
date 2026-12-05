@@ -52,6 +52,17 @@ ICE = "ice"
 LAVA = "lava"
 SHADER_IDS = {NEON: "10_neon", ICE: "11_ice", LAVA: "12_lava"}
 
+# 板ごとに足すシェーダーの値。形(edges / bounds)とは別で、見た目の調整。
+#
+# emission は「1.0 を超える明るさ」の量。画面のグレア(Main の WorldEnvironment)は
+# 1.0 を超えた所にだけ掛かるので、これを上げた所だけが光ってにじむ。
+# neon と lava はシェーダーの既定で光るようにしてあるので、ここでは何も足さない。
+# ice だけは本編(Stage09)でも使っているシェーダーなので、既定は光らせないままにして
+# 練習場のぶんだけここで足している
+SHADER_EXTRA = {
+    ICE: [("emission", "0.9")],
+}
+
 # uid が分かっている既存スクリプトはそのまま書く。新しいスクリプトは
 # パスだけ書いておき、uid は Godot が初回読み込み時に振る
 SCRIPTS = [
@@ -89,6 +100,10 @@ BG_PARAMS = [
     ("float_alpha", "0.22"),
     # カメラに合わせてずらす量。既定(0.045)だと動いたのが分かりにくい
     ("parallax_strength", "0.07"),
+    # 降ってくる列の先頭を 1.0 を超える明るさにして、画面のグレアでにじませる。
+    # 先頭だけなので、尾や背景はボケない。
+    # 主役はゴールの光なので、背景はそれに負ける程度にとどめる
+    ("emission", "0.8"),
 ]
 # 背景のずらし方。カメラ連動を主役にして、マウスは添える程度にする。
 # 矢印キーの流れは切る（遊んでいる間は傾ける操作とぶつかる）
@@ -375,6 +390,8 @@ def main():
         w("shader_parameter/edges = %s" % planes_array(points))
         w("shader_parameter/edge_count = %d" % len(edge_planes(points)))
         w("shader_parameter/bounds = %s" % bounds_vec(points))
+        for name, value in SHADER_EXTRA.get(kind, []):
+            w("shader_parameter/%s = %s" % (name, value))
         w("")
     w('[node name="StageTutorial" type="Node2D"]')
     w('script = ExtResource("1_tstage")')

@@ -17,6 +17,12 @@ uniform vec4 rain_color : source_color = vec4(0.12, 1.0, 0.35, 1.0);
 uniform vec4 head_color : source_color = vec4(0.8, 1.0, 0.88, 1.0);
 uniform float brightness = 1.15;
 
+// ---------- 発光 ----------
+// 降ってくる列の先頭だけを 1.0 を超える明るさにして、画面のグレア
+// （Main の WorldEnvironment）を拾わせる。グレアは 1.0 を超えた所にだけ
+// 掛かるので、尾や背景はボケない。0 で光らない
+uniform float emission : hint_range(0.0, 4.0) = 1.0;
+
 // ---------- Rain ----------
 uniform float rain_rows = 26.0;      // vertical cells of the near layer
 uniform float rain_speed = 1.0;      // global speed multiplier
@@ -57,7 +63,8 @@ float glyph_alpha(vec2 cell_uv, float idx) {
 }
 
 // One rain layer. depth: 0 = far (no parallax), 1 = near.
-vec3 rain_layer(vec2 uv, float rows, float speed, float depth, float seed, float bright) {
+vec3 rain_layer(vec2 uv, float rows, float speed, float depth, float seed, float bright, out float head_mask) {
+	head_mask = 0.0;
 	vec2 suv = uv - parallax_offset * parallax_strength * depth;
 	vec2 g = vec2(suv.x * aspect, suv.y) * rows;
 	float col_id = floor(g.x);
@@ -99,6 +106,7 @@ vec3 rain_layer(vec2 uv, float rows, float speed, float depth, float seed, float
 	float fade = pow(clamp(1.0 - cell_d / trail_length, 0.0, 1.0), 1.5);
 	float head_f = 1.0 - smoothstep(0.0, 1.5, cell_d);
 	vec3 col = mix(rain_color.rgb, head_color.rgb, head_f);
+	head_mask = a * head_f * bright;
 	return col * (a * fade * (0.35 + 0.65 * bright) + a * head_f * 0.9) * bright;
 }
 
@@ -129,9 +137,14 @@ vec3 float_layer(vec2 uv, float rows, float depth) {
 }
 
 void fragment() {
+	float head_far = 0.0;
+	float head_near = 0.0;
 	vec3 col = bg_color.rgb;
-	col += rain_layer(UV, rain_rows * 1.5, rain_speed * 0.65, 0.4, 3.1, 0.45); // far layer
+	col += rain_layer(UV, rain_rows * 1.5, rain_speed * 0.65, 0.4, 3.1, 0.45, head_far); // far layer
 	col += float_layer(UV, float_rows, 1.6);                                    // floating glyphs
-	col += rain_layer(UV, rain_rows, rain_speed, 1.0, 9.7, 1.0);                // near layer
-	COLOR = vec4(col * brightness, 1.0);
+	col += rain_layer(UV, rain_rows, rain_speed, 1.0, 9.7, 1.0, head_near);     // near layer
+	col *= brightness;
+	// 列の先頭ほど強く光らせる。奥の層は控えめに（1.0 を超えた分がグレアになる）
+	col *= 1.0 + emission * clamp(max(head_near, head_far * 0.6), 0.0, 1.0);
+	COLOR = vec4(col, 1.0);
 }

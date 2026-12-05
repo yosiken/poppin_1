@@ -99,8 +99,11 @@ signal checkpoint_reached(index: int)
 
 @export_group("Glare")
 ## 画面のグレア（光のにじみ）。1.0 を超える明るさの所だけが光ってにじむ。
-## 熱い板（lava_block）とゴールの白い縁（goal_silhouette）がシェーダーの emission で
-## 1.0 を超える色を出しているので、そこだけが光る。ほかの絵は 1.0 以下なのでボケない。
+## 次のものがシェーダー（または描画色）の emission で 1.0 を超える色を出しているので、
+## そこだけが光る。ほかの絵は 1.0 以下なのでボケない。
+##   - 熱い板 lava_block、ゴールの白い縁 goal_silhouette
+##   - 練習場の板 neon_block / ice_block（縁と割れ目）、背景 matrix_rain（降る列の先頭）
+##   - 練習場の合格アイテム tutorial_item.gd（いちばん強く光る）
 ## 1.0 を超える色を描けるよう、project.godot で rendering/viewport/hdr_2d を入れてある
 @export var glare_enabled := true
 ## この明るさを超えた所だけをにじませる。1.0 より下げると、空や白い絵までにじんでボケる

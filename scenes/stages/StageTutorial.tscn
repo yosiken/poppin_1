@@ -24,6 +24,7 @@ shader_parameter/glyph_fill = 0.98
 shader_parameter/trail_length = 42.0
 shader_parameter/float_alpha = 0.22
 shader_parameter/parallax_strength = 0.07
+shader_parameter/emission = 0.8
 
 [sub_resource type="ShaderMaterial" id="Mat1Floor"]
 shader = ExtResource("10_neon")
@@ -216,6 +217,7 @@ shader = ExtResource("11_ice")
 shader_parameter/edges = PackedVector3Array(0.643192, 0.765705, 1845.35, -1, 0, -1650, -0, -1, -1150)
 shader_parameter/edge_count = 3
 shader_parameter/bounds = Vector4(1500, 1024, 150, 126)
+shader_parameter/emission = 0.9
 
 [sub_resource type="ShaderMaterial" id="Mat5Ledge"]
 shader = ExtResource("10_neon")
