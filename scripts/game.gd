@@ -248,6 +248,11 @@ var _stage_easiest: int = Settings.Difficulty.NORMAL
 var _run_easiest: int = Settings.Difficulty.HARD
 ## このステージで G（ギブアップ）を使った回数。ステージを読み込むたびに 0 に戻す
 var _giveup_used := 0
+## 同じ復帰地点（-1 は開始位置）へ続けて戻った回数。別の点へ戻ると 1 から数え直す
+var _same_point_index := -2
+var _same_point_count := 0
+## このステージでカニエナガの助言を出したか。出すのはステージごとに1回
+var _help_advice_shown := false
 ## スコア用の記録
 var _fall_count := 0
 var _total_falls := 0
@@ -497,13 +502,10 @@ func _try_giveup() -> bool:
 		return false
 	if _current_difficulty() != Settings.Difficulty.EASY:
 		return false
-	if OS.is_debug_build() == false and _giveup_used >= GIVEUP_LIMIT:
-		print("[Game] ギブアップはこのステージでもう使った")
+	if not _giveup_available():
+		print("[Game] ギブアップは使えない（このステージでもう使ったか、この先に復帰地点が無い）")
 		return false
 	var next := _checkpoint + 1
-	if next >= _points.size():
-		print("[Game] ギブアップ: この先に復帰地点が無い")
-		return false
 	_giveup_used += 1
 	_checkpoint = next
 	print("[Game] ギブアップ: 復帰地点 %d/%d へ（このステージ %d 回目）"
@@ -763,6 +765,9 @@ func _swap_stage(scene: PackedScene, index: int, manual: bool) -> void:
 		_difficulty_stage_index = index
 	_stage_easiest = _stage_difficulty
 	_giveup_used = 0
+	_same_point_index = -2
+	_same_point_count = 0
+	_help_advice_shown = false
 	_reset_replay()
 	_points = _stage.get_recovery_points()
 	_apply_camera_bounds()
@@ -1111,8 +1116,13 @@ func _kill(from: Vector2, cause: String, burn := false) -> void:
 	_fall_count += 1
 	_total_falls += 1
 	var back_to := _respawn_index()
-	print("[Game] 死亡:%s (このステージ %d回目) → 復帰地点 %s へ"
-		% [cause, _fall_count, "Spawn" if back_to < 0 else str(back_to + 1)])
+	if back_to == _same_point_index:
+		_same_point_count += 1
+	else:
+		_same_point_index = back_to
+		_same_point_count = 1
+	print("[Game] 死亡:%s (このステージ %d回目) → 復帰地点 %s へ（ここへ %d 回目）"
+		% [cause, _fall_count, "Spawn" if back_to < 0 else str(back_to + 1), _same_point_count])
 	player_fell.emit(from)
 	# 熱い板は「あちち」、それ以外（場外）は落ちる叫び
 	Voice.say(&"hazard" if cause == "落下床" else &"fall")
@@ -1168,9 +1178,66 @@ func _respawn(burn := false, giveup := false) -> void:
 	get_tree().paused = false
 	layer.queue_free()
 	_respawning = false
+	if not giveup and _should_show_help_advice():
+		await _show_help_advice()
+		return
 	# 叫びがまだ鳴っていれば、鳴り終わってから続ける（VoiceSet の wait_turn）
 	if not giveup:
 		Voice.say(&"respawn")
+
+
+# ═══════════════════════════════ 救済の案内
+
+## 同じ復帰地点へこの回数戻ったら、カニエナガが難易度と G（ギブアップ）を教える
+const HELP_ADVICE_AFTER := 10
+## 助言で出すカニエナガの立ち絵
+const HELP_ADVICE_PORTRAIT := "res://resources/texture/kanie_a.png"
+
+
+func _should_show_help_advice() -> bool:
+	if _help_advice_shown or _same_point_count < HELP_ADVICE_AFTER:
+		return false
+	if _in_tutorial or _advancing or _stage == null or cutscene == null or _playing_all:
+		return false
+	# EASY で G ももう使えないなら、教えられることが無い
+	if _current_difficulty() == Settings.Difficulty.EASY and not _giveup_available():
+		return false
+	return true
+
+
+## G（ギブアップ）を今使えるか（EASY かどうかは見ない）
+func _giveup_available() -> bool:
+	if not OS.is_debug_build() and _giveup_used >= GIVEUP_LIMIT:
+		return false
+	return _checkpoint + 1 < _points.size()
+
+
+## カニエナガを出して、難易度の変え方と G（ギブアップ）を教える。
+## 会話のあいだはゲームを止める。プレイ画面は暗くせずに見せたまま重ねる
+func _show_help_advice() -> void:
+	_help_advice_shown = true
+	var easy := _current_difficulty() == Settings.Difficulty.EASY
+	var texts: Array[String] = ["……だいぶ手こずっとるな"]
+	if easy:
+		texts.append("キーボードの G を押してみ。次の復帰地点まで運んだる。ステージに1回だけやで")
+	else:
+		texts.append("ESC（コントローラーなら OPTIONS）でポーズして、下の DIFFICULTY で難易度を変えられるで。このステージの間だけや")
+		texts.append("EASY にしたら戻れる所が増える。それにキーボードの G で、次の復帰地点まで運んだる。ステージに1回だけやけどな")
+	var data := CutsceneData.new()
+	var portrait := load(HELP_ADVICE_PORTRAIT) as Texture2D
+	for i in texts.size():
+		var line := CutsceneLine.new()
+		line.speaker = "カニエナガ"
+		line.text = texts[i]
+		line.speaking = CutsceneLine.Side.LEFT
+		if i == 0:
+			line.left = portrait
+		data.lines.append(line)
+	print("[Game] 同じ復帰地点へ %d 回戻ったので、カニエナガが救済を教える" % _same_point_count)
+	var saved_cover := cutscene.cover_game
+	cutscene.cover_game = false
+	await cutscene.play(data)
+	cutscene.cover_game = saved_cover
 
 
 # ═══════════════════════════════ スコア用の記録
