@@ -132,6 +132,7 @@ signal checkpoint_reached(index: int)
 ## デバッグ操作（F2 ステージ選択 / F3 即クリア / F4 方眼 / 数字でステージ移動）を
 ## 受け付けるか。配布版では切る。押されるとランキングに出鱈目な記録が載るため。
 ## skip_cutscenes と同じく "testplay" 付きの書き出しでは自動で false になる
+## リリースのテンプレートで書き出した配布版でも、ここに関係なく必ず false になる
 @export var debug_shortcuts := true
 ## 会話デモ中に、台本の〔演出：…〕を画面の上に出す。まだ実装していない演出の
 ## 確認用。再生中に F9 でも切り替えられるので、これは最初から出したいときだけ
@@ -150,6 +151,20 @@ signal checkpoint_reached(index: int)
 @export_range(50.0, 800.0, 10.0) var checkpoint_radius := 132.0
 ## 落下から復帰までの演出時間 (秒)。これが実質的なペナルティになる
 @export_range(0.0, 2.0, 0.05) var respawn_time := 0.5
+## 溶岩（Hazard.burns）で燃えたとき、暗転する前に炎を見せておく時間 (秒)。
+## このあいだはツリーを止めて、炎と音だけを動かす
+@export_range(0.0, 2.0, 0.05) var burn_hold_time := 0.6
+## 燃えたときの炎の大きさ。0.8 より小さくすると炎が描かれなくなる（0.5・0.6 で消えた）。
+## もっと小さくしたいときは、ここではなく burn.efkefc の取り込み設定の scale を下げる
+## （インポートタブ。100 → 50 で半分にした。こちらなら小さくしても描かれる）
+@export_range(0.8, 20.0, 0.01) var burn_effect_scale := 0.8
+## 炎を出す位置。プレイヤーの中心からずらす量 (px)。
+## 中心のままだと炎の根元が溶岩より上に浮くので、足元（体の高さ 56 の半分）まで下げている
+@export var burn_effect_offset := Vector2(0.0, 28.0)
+## 燃えたときにプレイヤーを染める色。黒焦げにする
+@export var burn_player_color := Color(0.06, 0.05, 0.05, 1.0)
+## プレイヤーが燃えた色に変わるまでの時間 (秒)
+@export_range(0.0, 1.0, 0.05) var burn_darken_time := 0.2
 
 @export_group("Nodes")
 @export var player: PogoPlayer
@@ -158,6 +173,8 @@ signal checkpoint_reached(index: int)
 @export var sfx_fall: AudioStreamPlayer
 ## ゴール到達時に鳴らす SE
 @export var sfx_goal: AudioStreamPlayer
+## 溶岩で燃えたときに鳴らす SE。鳴らしたときは sfx_fall は鳴らさない
+@export var sfx_burn: AudioStreamPlayer
 ## イベント再生用。未設定なら実行時に作る
 @export var cutscene: Cutscene
 ## 記憶コレクション画面。未割り当てなら実行時に作る
@@ -211,9 +228,22 @@ var _respawning := false
 ## 読み込みの世代。演出の待機中に別のステージへ切り替えられたら、
 ## 古い側の続きを止めるために使う
 var _load_gen := 0
-## 復帰地点。到達した中で最も進んだものの番号（-1 なら Spawn）
+## 復帰地点。到達した中で最も進んだものの番号（-1 なら Spawn）。
+## 難易度に関係なく、通った点はすべて数える。戻り先はこの番号から手前へ、
+## 今の難易度で使える点を探して決める（_respawn_index）。
+## こうしておくと、途中で難易度を変えても通った所がそのまま生きる
 var _checkpoint := -1
 var _points: Array[Marker2D] = []
+## このステージで使っている難易度（Settings.Difficulty）。ポーズ画面で変えられる。
+## 別のステージを読み込むと Settings.difficulty に戻る（_swap_stage）
+var _stage_difficulty: int = Settings.Difficulty.NORMAL
+## _stage_difficulty がどのステージのものか。R のやり直しでは同じ番号なので戻さない
+var _difficulty_stage_index := -2
+## この回で一度でも使った一番やさしい難易度。ランキングに添える
+var _stage_easiest: int = Settings.Difficulty.NORMAL
+## 通しで遊んだ中の一番やさしい難易度。合計のランキングに添える。
+## 続きから遊ぶときはセーブから戻す
+var _run_easiest: int = Settings.Difficulty.HARD
 ## スコア用の記録
 var _fall_count := 0
 var _total_falls := 0
@@ -253,12 +283,21 @@ func _ready() -> void:
 		sfx_fall = get_node_or_null(^"SfxFall") as AudioStreamPlayer
 	if sfx_goal == null:
 		sfx_goal = get_node_or_null(^"SfxGoal") as AudioStreamPlayer
+	if sfx_burn == null:
+		sfx_burn = get_node_or_null(^"SfxBurn") as AudioStreamPlayer
+	_resolve_burn_effect()
 	if cutscene == null:
 		cutscene = get_node_or_null(^"Cutscene") as Cutscene
 	if cutscene == null:
 		cutscene = Cutscene.new()
 		cutscene.name = "Cutscene"
 		add_child(cutscene)
+	# 配布版（リリースのテンプレートで書き出したもの）では、デバッグ操作と演出メモを
+	# Main.tscn の設定に関係なくふさぐ。戻し忘れても、ランキングに出鱈目な記録が載らないように。
+	# エディタと、デバッグ付きで書き出したものでは今までどおり使える
+	if not OS.is_debug_build():
+		debug_shortcuts = false
+		show_cutscene_notes = false
 	if show_cutscene_notes:
 		cutscene.show_notes = true
 	if memory == null:
@@ -328,6 +367,7 @@ func _apply_save() -> bool:
 	start_index = clampi(SaveGame.stage_index, 0, stages.size() - 1)
 	_total_clear_time = SaveGame.total_clear_time
 	_total_falls = SaveGame.total_falls
+	_run_easiest = SaveGame.easiest_difficulty
 	if memory:
 		memory.restore(SaveGame.memory_indices)
 	print("[Game] 続きから開始: ステージ %d" % (start_index + 1))
@@ -344,7 +384,7 @@ func _write_save(next_stage: int) -> bool:
 	if _in_tutorial:
 		return false
 	var acquired := memory.acquired_indices() if memory else PackedInt32Array()
-	SaveGame.write(next_stage, _total_clear_time, _total_falls, acquired)
+	SaveGame.write(next_stage, _total_clear_time, _total_falls, acquired, _run_easiest)
 	return true
 
 
@@ -387,24 +427,60 @@ func _build_replay_payload() -> Dictionary:
 
 
 ## 復帰地点への到達を記録する。番号は巻き戻さないので、
-## 戻って手前の地点に触れても復帰先は下がらない
+## 戻って手前の地点に触れても復帰先は下がらない。
+## 今の難易度で使わない点も通ったことは覚えておく（声は出さない）
 func _update_checkpoint() -> void:
 	if _points.is_empty() or player == null or _advancing or _respawning:
 		return
 	for i in range(_points.size() - 1, _checkpoint, -1):
 		if player.global_position.distance_to(_points[i].global_position) <= checkpoint_radius:
 			_checkpoint = i
-			print("[Game] 復帰地点 %d/%d に到達" % [i + 1, _points.size()])
-			checkpoint_reached.emit(i)
-			Voice.say(&"checkpoint")
+			if _point_usable(_points[i]):
+				print("[Game] 復帰地点 %d/%d に到達" % [i + 1, _points.size()])
+				checkpoint_reached.emit(i)
+				Voice.say(&"checkpoint")
+			else:
+				print("[Game] 復帰地点 %d/%d を通過（%s では使わない）"
+					% [i + 1, _points.size(), Settings.DIFFICULTY_NAMES[_current_difficulty()]])
 			return
+
+
+## 今の難易度。チュートリアルは難易度を見ず、いつも NORMAL
+func _current_difficulty() -> int:
+	return Settings.Difficulty.NORMAL if _in_tutorial else _stage_difficulty
+
+
+## その復帰地点を今の難易度で使うか
+func _point_usable(point: Node) -> bool:
+	match _current_difficulty():
+		Settings.Difficulty.HARD:
+			return false
+		Settings.Difficulty.NORMAL:
+			return not RecoveryPoint.is_easy_only(point)
+	return true
+
+
+## 今の戻り先の番号。通った点のうち、今の難易度で使える一番先のもの（-1 なら Spawn）
+func _respawn_index() -> int:
+	for i in range(mini(_checkpoint, _points.size() - 1), -1, -1):
+		if _point_usable(_points[i]):
+			return i
+	return -1
 
 
 ## 現在の復帰先
 func _respawn_position() -> Vector2:
-	if _checkpoint >= 0 and _checkpoint < _points.size():
-		return _points[_checkpoint].global_position
+	var i := _respawn_index()
+	if i >= 0:
+		return _points[i].global_position
 	return _stage.get_spawn_position()
+
+
+## このステージの難易度を変える（ポーズ画面から）。次のステージでは Settings に戻る
+func _set_stage_difficulty(value: int) -> void:
+	_stage_difficulty = clampi(value, Settings.Difficulty.EASY, Settings.Difficulty.HARD)
+	_stage_easiest = mini(_stage_easiest, _stage_difficulty)
+	print("[Game] このステージの難易度を %s にした" % Settings.DIFFICULTY_NAMES[_stage_difficulty])
 
 
 ## ステージの下へ抜けたら開始位置へ戻す。ステージの読み込み直しはしないので、
@@ -500,7 +576,8 @@ func _warp_to_point(index: int) -> void:
 			% [index + 1, _points.size()])
 		return
 	_checkpoint = index
-	player.teleport(_respawn_position())
+	# 難易度で使わない点にも飛べるよう、戻り先ではなくその点へ直接置く
+	player.teleport(_stage.get_spawn_position() if index < 0 else _points[index].global_position)
 	if index < 0:
 		print("[Game] デバッグ: 開始位置へ移動")
 	else:
@@ -619,7 +696,7 @@ func _swap_stage(scene: PackedScene, index: int, manual: bool) -> void:
 		_screen_filter.apply(_stage.screen_filter)
 
 	for h in _stage.get_hazards():
-		h.touched.connect(_on_hazard_touched)
+		h.touched.connect(_on_hazard_touched.bind(h))
 
 	if tut:
 		# チュートリアル面はゴールを持たない。区画ごとの判定アイテムを拾う
@@ -638,6 +715,12 @@ func _swap_stage(scene: PackedScene, index: int, manual: bool) -> void:
 
 	_fall_count = 0
 	_checkpoint = -1
+	# 難易度はステージの中だけ。別のステージに来たらオプションの設定に戻す。
+	# R のやり直しは同じ番号なので、ポーズ画面で変えた難易度を残す
+	if index != _difficulty_stage_index:
+		_stage_difficulty = Settings.difficulty
+		_difficulty_stage_index = index
+	_stage_easiest = _stage_difficulty
 	_reset_replay()
 	_points = _stage.get_recovery_points()
 	_apply_camera_bounds()
@@ -919,28 +1002,91 @@ func _stage_title_text() -> String:
 	return "STAGE %d" % (_index + 1)
 
 
-## 死亡して復帰地点へ戻す。落下床と場外の両方から呼ぶ
-func _kill(from: Vector2, cause: String) -> void:
+## 燃えたときの炎 (EffekseerEffect)。Effekseer が使えない環境（Web）では null
+var _burn_effect: Resource
+var _efk: Object
+
+const BURN_EFFECT_PATH := "res://resources/effects/burn/burn.efkefc"
+
+
+## Effekseer が使えるときだけ炎を読み込む。
+## 型や preload で書くと、使えない環境でこのスクリプトが解析できなくなる
+## （pogo_player.gd の土煙と同じ扱い）
+func _resolve_burn_effect() -> void:
+	if not Engine.has_singleton(&"EffekseerSystem"):
+		return
+	_efk = Engine.get_singleton(&"EffekseerSystem")
+	if ResourceLoader.exists(BURN_EFFECT_PATH):
+		_burn_effect = load(BURN_EFFECT_PATH)
+
+
+## 燃え始め。描く順番は奥から「プレイヤー → 溶岩 → 炎」にする。
+##
+##   - プレイヤーはステージより奥へ下げる（z_index -1）。溶岩に沈んだ所が溶岩に隠れる。
+##     ステージの色調補正がプレイヤーにも掛かるが、黒く染めるので目立たない
+##   - 炎はステージの中で z_index 1 にする。色調補正の板（z 0）より後に描かれるので、
+##     補正でくすまず、溶岩とプレイヤーより手前に出る
+##
+## Effekseer の 2D の炎は、ツリーを止めた中で出すと z_index を変えても正しく描かれる。
+## 止めずに出して z_index を変えると、消えたり白い板のように崩れたりした（2026-12-04 に確認）。
+## 燃えるのは必ず _respawn でツリーを止めたあとなので、この順番を崩さないこと
+func _start_burn() -> void:
+	if player == null:
+		return
+	player.z_index = -1
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(player, ^"modulate", burn_player_color, maxf(burn_darken_time, 0.01))
+	_spawn_burn_effect()
+
+
+## 燃え終わり（復帰地点へ移したあと、暗転している間）。見た目を元に戻す
+func _end_burn() -> void:
+	if player == null:
+		return
+	player.z_index = 0
+	player.modulate = Color.WHITE
+
+
+## プレイヤーのいる所に炎を出す。ステージの子に置くので、復帰でカメラが
+## 離れても炎はその場に残り、再生し終わると自分で消える
+func _spawn_burn_effect() -> void:
+	if _efk == null or _burn_effect == null or _stage == null or player == null:
+		return
+	var emitter := _efk.call(&"spawn_effect_2d", _burn_effect, _stage,
+		Transform2D(0.0, player.global_position + burn_effect_offset)) as Node2D
+	if emitter:
+		emitter.scale = Vector2.ONE * burn_effect_scale
+		emitter.z_index = 1                               # 溶岩・プレイヤー・色調補正より手前
+		emitter.process_mode = Node.PROCESS_MODE_ALWAYS   # 復帰のあいだツリーは止まっている
+
+
+## 死亡して復帰地点へ戻す。落下床と場外の両方から呼ぶ。
+## burn なら炎と burn の音を出してから戻す
+func _kill(from: Vector2, cause: String, burn := false) -> void:
 	if _advancing or _respawning or _stage == null:
 		return
 	_fall_count += 1
 	_total_falls += 1
+	var back_to := _respawn_index()
 	print("[Game] 死亡:%s (このステージ %d回目) → 復帰地点 %s へ"
-		% [cause, _fall_count, "Spawn" if _checkpoint < 0 else str(_checkpoint + 1)])
+		% [cause, _fall_count, "Spawn" if back_to < 0 else str(back_to + 1)])
 	player_fell.emit(from)
 	# 熱い板は「あちち」、それ以外（場外）は落ちる叫び
 	Voice.say(&"hazard" if cause == "落下床" else &"fall")
-	_respawn()
+	_respawn(burn)
 
 
-func _on_hazard_touched(body: Node2D) -> void:
-	_kill(body.global_position, "落下床")
+func _on_hazard_touched(body: Node2D, hazard: Hazard) -> void:
+	_kill(body.global_position, "落下床", hazard.burns)
 
 
 ## 落下からの復帰。暗転させてから戻す。この間だけツリーを止める
-func _respawn() -> void:
+func _respawn(burn := false) -> void:
 	_respawning = true
-	if sfx_fall:
+	if burn and sfx_burn:
+		sfx_burn.play()
+	elif sfx_fall:
 		sfx_fall.play()
 
 	var layer := CanvasLayer.new()
@@ -956,12 +1102,20 @@ func _respawn() -> void:
 	var half := maxf(respawn_time, 0.02) * 0.5
 	get_tree().paused = true
 
+	# 燃えたときは、暗転の前に炎を少し見せる。止めたツリーの中でも炎は動かす
+	if burn:
+		_start_burn()
+		if burn_hold_time > 0.0:
+			await get_tree().create_timer(burn_hold_time, true).timeout
+
 	var tw := create_tween()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tw.tween_property(fade, "color:a", 1.0, half)
 	await tw.finished
 
 	player.teleport(_respawn_position())
+	if burn:
+		_end_burn()
 
 	var tw2 := create_tween()
 	tw2.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
@@ -992,6 +1146,7 @@ func reset_score() -> void:
 	_total_falls = 0
 	_fall_count = 0
 	_total_clear_time = 0.0
+	_run_easiest = Settings.Difficulty.HARD
 	_debug_cleared = false
 	_debug_run = false
 
@@ -1044,6 +1199,7 @@ func _on_goal_reached(clear_time: float) -> void:
 	var is_last := _index >= stages.size() - 1
 	var is_test_end := test_play_mode and _index + 1 >= test_play_stage_count
 	_total_clear_time += clear_time
+	_run_easiest = mini(_run_easiest, _stage_easiest)
 	# 強制クリアした回は自力のタイムではないのでランキングへ送らない。
 	# 合計も、一度でも使った走行は最後まで送らない
 	if not Settings.test_mode:
@@ -1352,13 +1508,15 @@ func _resolve_memory_items() -> Array[Texture2D]:
 ## 常にリプレイを添える（往復1回）。リプレイは60秒ぶんで約26KB
 func _submit_stage_score(index: int, clear_time: float, fall_count: int) -> void:
 	var board := "stage%02d" % (index + 1)
-	var metadata := {"falls": fall_count, "replay": _build_replay_payload()}
+	var metadata := {"falls": fall_count, "replay": _build_replay_payload(),
+		"difficulty": Settings.DIFFICULTY_NAMES[_stage_easiest]}
 	SilentWolf.Scores.save_score(Settings.player_name, clear_time, board, metadata)
 
 
 ## 全ステージ合計のスコアを "total" リーダーボードへ送る
 func _submit_total_score(total_time: float, total_falls: int) -> void:
-	SilentWolf.Scores.save_score(Settings.player_name, total_time, "total", {"falls": total_falls})
+	SilentWolf.Scores.save_score(Settings.player_name, total_time, "total",
+		{"falls": total_falls, "difficulty": Settings.DIFFICULTY_NAMES[_run_easiest]})
 
 
 ## クリアSEと勝利モーションが終わるまでイベントを始めないための待ち
@@ -1421,7 +1579,8 @@ func _show_clear(clear_time: float, is_last: bool, test_end := false,
 	if is_last:
 		_add_label(box, "ALL CLEAR", 64, Color(1.0, 0.92, 0.4))
 		_add_label(box, "TIME  %.2f" % clear_time, 30, Color(0.9, 0.94, 1.0))
-		_add_label(box, "FALLS  %d" % _total_falls, 26, Color(0.9, 0.94, 1.0))
+		_add_label(box, "FALLS  %d    %s" % [_total_falls, Settings.DIFFICULTY_NAMES[_run_easiest]],
+			26, Color(0.9, 0.94, 1.0))
 		if offer_title:
 			# ED とクレジットまで見終えた画面。ここで行き止まりにしないよう、
 			# タイトルへ戻る道を出す。ESC のポーズからも戻れる（_all_cleared）
@@ -1432,7 +1591,8 @@ func _show_clear(clear_time: float, is_last: bool, test_end := false,
 			_add_label(box, "[R / △] RETRY  /  [F2] STAGE SELECT", 20, Color(0.65, 0.7, 0.8))
 	else:
 		_add_label(box, "STAGE %d CLEAR" % (_index + 1), 52, Color(1.0, 0.92, 0.4))
-		_add_label(box, "TIME  %.2f    FALLS  %d" % [clear_time, _fall_count],
+		_add_label(box, "TIME  %.2f    FALLS  %d    %s"
+			% [clear_time, _fall_count, Settings.DIFFICULTY_NAMES[_stage_easiest]],
 			28, Color(0.9, 0.94, 1.0))
 
 	_show_stage_ranking(_clear_overlay, _index)
@@ -1482,6 +1642,9 @@ func _show_stage_ranking(overlay: CanvasLayer, stage_index: int) -> void:
 		line.add_theme_font_size_override("font_size", font_size)
 		line.add_theme_color_override("font_color", _rank_color(i + 1, scores.size()))
 		line.text = "%2d. %s  %.2fs" % [i + 1, str(s.get("player_name", "?")), float(s.get("score", 0.0))]
+		var tag := Settings.difficulty_tag(s.get("metadata"))
+		if tag != "":
+			line.text += "  " + tag
 		box.add_child(line)
 
 
@@ -1741,6 +1904,9 @@ func _open_pause_menu() -> void:
 	_add_pause_button(box, "SAVE", _save_from_pause)
 	_add_pause_button(box, "RETURN TO TITLE", _return_to_title)
 	_add_pause_button(box, "QUIT GAME", _quit_game)
+	# チュートリアルは難易度を見ない。ゴールしたあとは変えても意味がない
+	if not _in_tutorial and not _advancing:
+		_add_difficulty_row(box)
 
 	_pause_note = Label.new()
 	_pause_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1751,6 +1917,38 @@ func _open_pause_menu() -> void:
 	resume.grab_focus()
 
 	get_tree().paused = true
+
+
+## ポーズ画面の下の、難易度を選ぶ3つのボタン。変えるのはこのステージの中だけ
+func _add_difficulty_row(parent: Node) -> void:
+	var head := Label.new()
+	head.text = "DIFFICULTY  (THIS STAGE ONLY)"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 20)
+	head.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
+	parent.add_child(head)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var group := ButtonGroup.new()
+	for i in Settings.DIFFICULTY_NAMES.size():
+		var b := Button.new()
+		b.text = Settings.DIFFICULTY_NAMES[i]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = i == _stage_difficulty
+		b.custom_minimum_size = Vector2(116, 48)
+		b.add_theme_font_size_override("font_size", 22)
+		# 選んでいるものが分かるように、押された状態の文字を見出しの色にする（OPTIONS と同じ）
+		b.add_theme_color_override("font_pressed_color", Color(1.0, 0.86, 0.3))
+		b.add_theme_color_override("font_hover_pressed_color", Color(1.0, 0.9, 0.45))
+		b.pressed.connect(func() -> void:
+			_set_stage_difficulty(i)
+			_set_pause_note("このステージは %s で遊びます（次のステージで OPTIONS の設定に戻ります）"
+				% Settings.DIFFICULTY_NAMES[i]))
+		row.add_child(b)
 
 
 func _add_pause_button(parent: Node, text: String, callback: Callable) -> Button:

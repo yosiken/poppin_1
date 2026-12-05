@@ -59,6 +59,32 @@ var voice_volume := 0.8:
 		_apply_bus_volume("VOICE", voice_volume)
 		_queue_save()
 
+## 難易度。OPTIONS の DIFFICULTY で選ぶ。違いは落ちたときの戻り先だけ
+##   EASY   … ふつうの復帰地点に加えて、EASY 用の復帰地点（RecoveryPoint.easy_only）も使う
+##   NORMAL … ふつうの復帰地点だけ
+##   HARD   … 復帰地点を使わない。落ちるといつも開始位置へ戻る
+## ポーズ画面でも変えられるが、そちらはそのステージの中だけ（Game が持つ）。
+## 次のステージに進むと、ここで選んだ難易度に戻る
+enum Difficulty { EASY, NORMAL, HARD }
+
+## 画面に出す名前（Difficulty の並び順）
+const DIFFICULTY_NAMES: PackedStringArray = ["EASY", "NORMAL", "HARD"]
+
+var difficulty := Difficulty.NORMAL:
+	set(value):
+		difficulty = clampi(value, Difficulty.EASY, Difficulty.HARD) as Difficulty
+		_queue_save()
+
+
+## ランキングの記録（metadata）に入っている難易度を、行に添える印にする。
+## NORMAL と、難易度を入れる前の記録は印を付けない（空文字）
+static func difficulty_tag(metadata: Variant) -> String:
+	if metadata is Dictionary:
+		var d := str((metadata as Dictionary).get("difficulty", ""))
+		if d == "EASY" or d == "HARD":
+			return d
+	return ""
+
 ## デモ（オープニング・ステージ冒頭イベント）を飛ばす開発者用の隠しスイッチ。
 ## 有効な間はスコアをオンラインランキングへ送信しない（テストデータで汚さないため）。
 ##
@@ -147,6 +173,7 @@ func save() -> void:
 	cfg.set_value("audio", "se_volume", se_volume)
 	cfg.set_value("audio", "voice_volume", voice_volume)
 	cfg.set_value("audio", "voice_mode", int(voice_mode))
+	cfg.set_value("game", "difficulty", int(difficulty))
 	cfg.set_value("debug", "test_mode", test_mode)
 	cfg.set_value("profile", "player_name", player_name)
 	cfg.set_value("ui", "ranking_font_size", ranking_font_size)
@@ -164,6 +191,7 @@ func _load() -> void:
 		se_volume = cfg.get_value("audio", "se_volume", se_volume)
 		voice_volume = cfg.get_value("audio", "voice_volume", voice_volume)
 		voice_mode = int(cfg.get_value("audio", "voice_mode", int(voice_mode))) as VoiceMode
+		difficulty = int(cfg.get_value("game", "difficulty", int(difficulty))) as Difficulty
 		test_mode = cfg.get_value("debug", "test_mode", test_mode)
 		player_name = cfg.get_value("profile", "player_name", player_name)
 		ranking_font_size = cfg.get_value("ui", "ranking_font_size", ranking_font_size)

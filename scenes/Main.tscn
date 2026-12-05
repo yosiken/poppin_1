@@ -14,8 +14,8 @@
 [ext_resource type="AudioStream" uid="uid://guwxvwfo18cw" path="res://resources/sound/fall.mp3" id="15_fall"]
 [ext_resource type="AudioStream" uid="uid://dqy34e440bof" path="res://resources/sound/goal1.mp3" id="16_goal"]
 [ext_resource type="Resource" uid="uid://csjq6yaucuosl" path="res://resources/cutscene/opening.tres" id="17_op"]
+[ext_resource type="Resource" uid="uid://btbsmhhhcktd3" path="res://resources/credits.tres" id="18_credits"]
 [ext_resource type="Resource" uid="uid://chj2dx3pijim5" path="res://resources/cutscene/ending.tres" id="18_ed"]
-[ext_resource type="Resource" path="res://resources/credits.tres" id="18_credits"]
 [ext_resource type="Script" uid="uid://dqgdirupf7s26" path="res://scripts/design_grid.gd" id="19_grid"]
 [ext_resource type="PackedScene" path="res://scenes/Background.tscn" id="21_bg"]
 [ext_resource type="AudioStream" uid="uid://bdwrqq6652bkc" path="res://resources/sound/bgm/bgm01.ogg" id="22_bgm1"]
@@ -23,11 +23,10 @@
 [ext_resource type="AudioStream" uid="uid://gjhty2yhbfjp" path="res://resources/sound/bgm/bgm02.ogg" id="23_bgm2"]
 [ext_resource type="AudioStream" uid="uid://307vktglcbes" path="res://resources/sound/charge.mp3" id="23_charge"]
 [ext_resource type="AudioStream" uid="uid://cg6gq73hn7xk" path="res://resources/sound/bgm/bgm03.ogg" id="24_bgm3"]
-[ext_resource type="AudioStream" uid="uid://btwvt8ywwytwk" path="res://resources/sound/bgm/stage10_oberdrive.ogg" id="bgm_oberdrive"]
 [ext_resource type="AudioStream" uid="uid://b6rdsnglml54g" path="res://resources/sound/s_jump.mp3" id="24_sjump"]
 [ext_resource type="AudioStream" uid="uid://d2niaoo6qoreq" path="res://resources/sound/slip.mp3" id="25_slip"]
 [ext_resource type="Script" uid="uid://dduappju5fruw" path="res://scripts/cutscene.gd" id="36_hq6as"]
-[ext_resource type="PackedScene" path="res://scenes/stages/StageTutorial.tscn" id="st_tut"]
+[ext_resource type="AudioStream" uid="uid://btwvt8ywwytwk" path="res://resources/sound/bgm/stage10_oberdrive.ogg" id="bgm_oberdrive"]
 [ext_resource type="PackedScene" uid="uid://dmxypaq2h05nx" path="res://scenes/stages/Stage01.tscn" id="st01"]
 [ext_resource type="PackedScene" uid="uid://em4oh00jbg7u" path="res://scenes/stages/Stage02.tscn" id="st02"]
 [ext_resource type="PackedScene" uid="uid://eij48jxwuvvp" path="res://scenes/stages/Stage03.tscn" id="st03"]
@@ -38,6 +37,7 @@
 [ext_resource type="PackedScene" uid="uid://bkkdpfs445ghc" path="res://scenes/stages/Stage08.tscn" id="st08"]
 [ext_resource type="PackedScene" uid="uid://bck8a0allkbw8" path="res://scenes/stages/Stage09.tscn" id="st09"]
 [ext_resource type="PackedScene" uid="uid://b4k5ycujv3f7s" path="res://scenes/stages/Stage10.tscn" id="st10"]
+[ext_resource type="PackedScene" path="res://scenes/stages/StageTutorial.tscn" id="st_tut"]
 
 [sub_resource type="Curve" id="Curve_hq6as"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
@@ -49,15 +49,16 @@ colors = PackedColorArray(0.8235294, 0, 0.2627451, 0, 1, 1, 1, 1)
 [node name="Main" type="Node2D" unique_id=377847871]
 script = ExtResource("14_game")
 stages = Array[PackedScene]([ExtResource("st01"), ExtResource("st02"), ExtResource("st03"), ExtResource("st04"), ExtResource("st05"), ExtResource("st06"), ExtResource("st07"), ExtResource("st08"), ExtResource("st09"), ExtResource("st10")])
-tutorial = ExtResource("st_tut")
 opening = ExtResource("17_op")
 ending = ExtResource("18_ed")
 credits = ExtResource("18_credits")
+tutorial = ExtResource("st_tut")
 stage_bgm = Array[AudioStream]([ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("23_bgm2"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("22_bgm1"), ExtResource("24_bgm3"), ExtResource("bgm_oberdrive")])
 player = NodePath("Player")
 stage_host = NodePath("StageHost")
 sfx_fall = NodePath("SfxFall")
 sfx_goal = NodePath("SfxGoal")
+sfx_burn = NodePath("SfxBurn")
 bgm_player = NodePath("BgmPlayer")
 
 [node name="Background" parent="." unique_id=1586633226 instance=ExtResource("21_bg")]
@@ -70,7 +71,12 @@ script = ExtResource("19_grid")
 [node name="StageHost" type="Node2D" parent="." unique_id=889720923]
 
 [node name="SfxFall" type="AudioStreamPlayer" parent="." unique_id=1709726902]
+process_mode = 3
 stream = ExtResource("15_fall")
+bus = &"SE"
+
+[node name="SfxBurn" type="AudioStreamPlayer" parent="." unique_id=1120352124]
+process_mode = 3
 bus = &"SE"
 
 [node name="SfxGoal" type="AudioStreamPlayer" parent="." unique_id=731304773]

@@ -299,6 +299,8 @@ func _build_options_panel() -> Control:
 	panel.add_child(box)
 
 	_add_panel_title(box, "OPTIONS")
+	_add_choice_row(box, "DIFFICULTY", Array(Settings.DIFFICULTY_NAMES), int(Settings.difficulty),
+		func(i: int) -> void: Settings.set(&"difficulty", i))
 	_add_slider_row(box, "BGM VOLUME", Settings.bgm_volume,
 		func(v: float) -> void: Settings.bgm_volume = v)
 	_add_slider_row(box, "SE VOLUME", Settings.se_volume,
@@ -719,6 +721,9 @@ func _add_ranking_row(rank: int, total: int, score: Dictionary) -> void:
 
 	var time_label := Label.new()
 	time_label.text = "%.2fs  (falls %d)" % [float(score.get("score", 0.0)), falls]
+	var tag := Settings.difficulty_tag(metadata)
+	if tag != "":
+		time_label.text += "  " + tag
 	time_label.add_theme_font_size_override("font_size", font_size)
 	time_label.add_theme_color_override("font_color", color)
 	row.add_child(time_label)

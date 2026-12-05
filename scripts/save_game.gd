@@ -26,6 +26,10 @@ var total_clear_time := 0.0
 var total_falls := 0
 ## 取り戻した記憶のステージ番号
 var memory_indices: PackedInt32Array = []
+## ここまでで遊んだ一番やさしい難易度（Settings.Difficulty の番号）。
+## 合計タイムのランキングに難易度を添えるために要る。
+## 難易度を入れる前のセーブには無いので、そのときは NORMAL として読む
+var easiest_difficulty := 1
 ## 最後に書いた日時。CONTINUE のボタンに出す
 var saved_at := ""
 
@@ -51,11 +55,12 @@ func has_save() -> bool:
 
 ## 今の進行を書く。next_stage は「次に始めるステージ番号」
 func write(next_stage: int, clear_time: float, falls: int,
-		memory: PackedInt32Array) -> void:
+		memory: PackedInt32Array, easiest: int) -> void:
 	stage_index = maxi(next_stage, 0)
 	total_clear_time = clear_time
 	total_falls = falls
 	memory_indices = memory
+	easiest_difficulty = easiest
 	saved_at = Time.get_datetime_string_from_system(false, true)
 
 	var cfg := ConfigFile.new()
@@ -65,6 +70,7 @@ func write(next_stage: int, clear_time: float, falls: int,
 	cfg.set_value("progress", "total_clear_time", total_clear_time)
 	cfg.set_value("progress", "total_falls", total_falls)
 	cfg.set_value("progress", "memory", Array(memory_indices))
+	cfg.set_value("progress", "easiest_difficulty", easiest_difficulty)
 	var err := cfg.save(SAVE_PATH)
 	if err != OK:
 		push_warning("SaveGame: セーブに失敗しました (%s): %s"
@@ -80,6 +86,7 @@ func erase() -> void:
 	total_clear_time = 0.0
 	total_falls = 0
 	memory_indices = []
+	easiest_difficulty = 1
 	saved_at = ""
 	_has_save = false
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -107,6 +114,7 @@ func _load() -> void:
 	total_clear_time = float(cfg.get_value("progress", "total_clear_time", 0.0))
 	total_falls = int(cfg.get_value("progress", "total_falls", 0))
 	memory_indices = PackedInt32Array(cfg.get_value("progress", "memory", []))
+	easiest_difficulty = int(cfg.get_value("progress", "easiest_difficulty", 1))
 	saved_at = str(cfg.get_value("meta", "saved_at", ""))
 	_has_save = true
 	print("[SaveGame] ステージ %d からの続きを読み込み" % (stage_index + 1))

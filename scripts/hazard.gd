@@ -20,6 +20,11 @@ extends Area2D
 ## プレイヤーが触れた
 signal touched(body: Node2D)
 
+## 触れたときに燃えるか（溶岩・熱い板）。燃えるなら炎のエフェクトと burn の音を出し、
+## 少し見せてから復帰する（Game.burn_hold_time）。
+## スクロール区間の左端の壁のように、熱くない死の判定では切っておく
+@export var burns := true
+
 ## 子の TerrainPolygon にまとめて反映する塗り色
 @export var fill_color := Color(0.62, 0.16, 0.19, 1.0):
 	set(value):
