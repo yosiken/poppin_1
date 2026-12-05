@@ -96,7 +96,6 @@ speaker = "カニエナガ"
 text = "行ったら思い出すよ"
 speaking = 1
 fade_sec = 3.0
-bgm_fade = 3.0
 
 [sub_resource type="Resource" id="Resource_mscv3"]
 script = ExtResource("1_l2nqf")
@@ -105,6 +104,77 @@ fade_sec = 3.0
 bgm_stop = true
 inserted = true
 
+[sub_resource type="Resource" id="Resource_dk01"]
+script = ExtResource("1_l2nqf")
+speaker = "カニエナガ"
+text = "……あ、そうだ。ところでOB、竜騎士って好き？"
+speaking = 1
+
+[sub_resource type="Resource" id="Resource_dk02"]
+script = ExtResource("1_l2nqf")
+speaker = "OB"
+text = "好き。槍持って画面の外まで飛んでって、しばらく帰ってこない人"
+speaking = 2
+
+[sub_resource type="Resource" id="Resource_dk03"]
+script = ExtResource("1_l2nqf")
+speaker = "カニエナガ"
+text = "ジャンプ自体はもっと前からあるんだけどね。あの絵を決めたのはカインだよね"
+speaking = 1
+
+[sub_resource type="Resource" id="Resource_dk04"]
+script = ExtResource("1_l2nqf")
+speaker = "OB"
+text = "カイン。試練の山で修行して、聖竜騎士になったんだよ"
+speaking = 2
+
+[sub_resource type="Resource" id="Resource_dk05"]
+script = ExtResource("1_l2nqf")
+speaker = "カニエナガ"
+text = "大好物は忘れても、そこは覚えてるんやな"
+speaking = 1
+
+[sub_resource type="Resource" id="Resource_dk06"]
+script = ExtResource("1_l2nqf")
+speaker = "OB"
+text = "そこは覚えてる"
+speaking = 2
+
+[sub_resource type="Resource" id="Resource_dk07"]
+script = ExtResource("1_l2nqf")
+speaker = "カニエナガ"
+text = "じゃあ話が早いよ。次の面は、今までの面とは一味違う"
+speaking = 1
+
+[sub_resource type="Resource" id="Resource_dk08"]
+script = ExtResource("1_l2nqf")
+speaker = "カニエナガ"
+text = "跳ね返ってるだけじゃ届かない所がある。高い所から落ちた勢いを、ためて跳ぶんだ"
+speaking = 1
+
+[sub_resource type="Resource" id="Resource_dk09"]
+script = ExtResource("1_l2nqf")
+speaker = "OB"
+text = "落ちて、ためて、跳ぶ"
+speaking = 2
+
+[sub_resource type="Resource" id="Resource_dk10"]
+script = ExtResource("1_l2nqf")
+speaker = "カニエナガ"
+text = "そう。――竜騎士みたいに、高く飛べ！"
+speaking = 1
+fade = 5
+fade_sec = 0.45
+shake = 16.0
+shake_time = 0.5
+
+[sub_resource type="Resource" id="Resource_dk11"]
+script = ExtResource("1_l2nqf")
+speaker = "OB"
+text = "ジャンプ！"
+speaking = 2
+bgm_fade = 3.0
+
 [resource]
 script = ExtResource("4_pnpx8")
-lines = Array[ExtResource("1_l2nqf")]([SubResource("Resource_l2nqf"), SubResource("Resource_3yb3t"), SubResource("Resource_yrt2d"), SubResource("Resource_pnpx8"), SubResource("Resource_adj01"), SubResource("Resource_4h2om"), SubResource("Resource_r1v8d"), SubResource("Resource_1yon7"), SubResource("Resource_w672w"), SubResource("Resource_7t5hw"), SubResource("Resource_vs2ep"), SubResource("Resource_nwwcg"), SubResource("Resource_mscv3")])
+lines = Array[ExtResource("1_l2nqf")]([SubResource("Resource_l2nqf"), SubResource("Resource_3yb3t"), SubResource("Resource_yrt2d"), SubResource("Resource_pnpx8"), SubResource("Resource_adj01"), SubResource("Resource_4h2om"), SubResource("Resource_r1v8d"), SubResource("Resource_1yon7"), SubResource("Resource_w672w"), SubResource("Resource_7t5hw"), SubResource("Resource_vs2ep"), SubResource("Resource_nwwcg"), SubResource("Resource_dk01"), SubResource("Resource_dk02"), SubResource("Resource_dk03"), SubResource("Resource_dk04"), SubResource("Resource_dk05"), SubResource("Resource_dk06"), SubResource("Resource_dk07"), SubResource("Resource_dk08"), SubResource("Resource_dk09"), SubResource("Resource_dk10"), SubResource("Resource_dk11"), SubResource("Resource_mscv3")])
